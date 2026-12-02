@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Draw the organization's promotional material (packages/qr/src/materials.ts)
-// plus the QR card, in both editions, through the shipped resvg + Fraunces
+// plus the QR card, in both editions, with and without their ground, through the shipped resvg + Fraunces
 // path, and write a contact sheet. See SKILL.md, "The promotional material".
 //
 //   node .claude/skills/render-card/materials.mjs [outDir]
@@ -38,13 +38,20 @@ const W = {
 };
 let html = "<body style='background:#888;font:14px sans-serif'>";
 for (const [nk, name] of Object.entries(names))
-  for (const theme of ["light", "dark"]) {
-    html += `<h3>${nk} ${theme}</h3><div style='display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap'>`;
+  for (const [theme, backdrop] of [
+    ["light", "solid"],
+    ["dark", "solid"],
+    ["light", "none"],
+    ["dark", "none"],
+  ]) {
+    // A see-through picture is judged on a backdrop of its own tone.
+    const under = backdrop === "solid" ? "transparent" : theme === "dark" ? "#16223f" : "#dfe8ee";
+    html += `<h3>${nk} ${theme} ${backdrop}</h3><div style='display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;background:${under}'>`;
     for (const kind of ["card", "poster", "square", "story", "banner", "screen", "button"]) {
       const svg =
         kind === "card"
-          ? qr.qrCardSvg({ joinUrl, organizationName: name, theme })
-          : qr.materialSvg(kind, { joinUrl, organizationName: name, theme, displayUrl });
+          ? qr.qrCardSvg({ joinUrl, organizationName: name, theme, backdrop })
+          : qr.materialSvg(kind, { joinUrl, organizationName: name, theme, backdrop, displayUrl });
       const t = performance.now();
       const png = new Resvg(svg, {
         fitTo: { mode: "width", value: W[kind] },
@@ -52,7 +59,7 @@ for (const [nk, name] of Object.entries(names))
       })
         .render()
         .asPng();
-      const f = `${kind}-${nk}-${theme}.png`;
+      const f = `${kind}-${nk}-${theme}${backdrop === "none" ? "-bare" : ""}.png`;
       writeFileSync(`${out}/${f}`, png);
       console.log(f, Math.round(performance.now() - t), "ms", png.length);
       html += `<img src='${f}' style='height:${kind === "button" ? 60 : 420}px'>`;

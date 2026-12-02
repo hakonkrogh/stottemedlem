@@ -107,6 +107,17 @@ poster or browsing the organization's own site can then join in seconds.
    plain QR code has one edition only. The administrator chooses the edition
    once for the whole screen, and what is shown, downloaded and offered as
    paste-in code all follow it.
+   Each edition can also be had **without its background**: the same words,
+   code and heart, see-through everywhere else. That is for laying a picture
+   on something the organization already has, such as its own website's
+   colour, a photograph or a slide, where a background of ours stands as a
+   box that matches nothing behind it. The light edition is then for a light
+   backdrop and the dark one for a dark backdrop. Without a background the
+   code keeps a white tile in both editions, because nobody here knows what
+   it will lie on, and the frame round a picture goes with its background.
+   With a background is the usual choice, and the right one for print and for
+   a feed, which shows a see-through picture on a colour of its own choosing.
+   It is chosen once for the whole screen, like the edition.
 9. The administrator gets **words to copy** as well as pictures: the join
    page's address, a post for social media, a paragraph for a newsletter or an
    e-mail, a short text message, and a few lines to say out loud from a stage.
@@ -133,8 +144,12 @@ poster or browsing the organization's own site can then join in seconds.
       without asking for it and without opening an address to find out what it
       looks like. The same holds for every other picture there.
 - [ ] Every picture can be downloaded as PNG and as SVG, in a light and a dark
-      edition; the plain QR code in the light one only.
-- [ ] The code on every picture, in both editions, scans. This is measured on
+      edition, each with and without its background; the plain QR code in
+      the light one with its background only.
+- [ ] A picture without a background has nothing of ours behind its words: on
+      the organization's own dark or coloured page no box shows round it.
+- [ ] The code on every picture, in both editions, with and without a
+      background, scans. This is measured on
       the rasterized picture, not judged by eye.
 - [ ] No picture cuts the organization's name: a long name is set smaller or on
       more lines.
@@ -162,7 +177,8 @@ poster or browsing the organization's own site can then join in seconds.
 
 ## Out of scope
 - Customizing a picture's look (colors, logos, layout) beyond the
-  organization's name and the choice of light or dark.
+  organization's name, the choice of light or dark, and of having a
+  background or not.
 - The organization's own logo or photograph on the pictures. They carry its
   name only, for now.
 - Printing, ordering print, or a print-ready PDF with bleed and crop marks.

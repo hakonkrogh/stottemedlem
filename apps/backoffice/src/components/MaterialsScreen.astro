@@ -11,10 +11,11 @@
 // very image the public address serves, so the preview, the download and an
 // embed can never drift apart.
 //
-// Light and dark are two addresses of this one screen, not a switch that only
-// lives in the page: the choice can be linked to and reloaded like every other
-// place in the back office (specs/concepts/back-office.md).
-import type { MaterialTheme } from "@stottemedlem/qr";
+// Light and dark, and with or without a background, are addresses of this one
+// screen, not switches that only live in the page: the choice can be linked to
+// and reloaded like every other place in the back office
+// (specs/concepts/back-office.md).
+import type { MaterialBackdrop, MaterialTheme } from "@stottemedlem/qr";
 import Button from "@stottemedlem/ui/components/Button.astro";
 import Heading from "@stottemedlem/ui/components/Heading.astro";
 import Stack from "@stottemedlem/ui/components/Stack.astro";
@@ -41,6 +42,9 @@ interface Props {
   theme: MaterialTheme;
   /** This screen's own address in each edition. */
   themeHrefs: Record<MaterialTheme, string>;
+  backdrop?: MaterialBackdrop;
+  /** This screen's own address with and without the pictures' background. */
+  backdropHrefs: Record<MaterialBackdrop, string>;
   /**
    * What each preview loads instead of its address. A story has no server
    * behind it and passes the pictures inline.
@@ -55,23 +59,35 @@ const {
   embedImageUrl,
   theme,
   themeHrefs,
+  backdrop = "solid",
+  backdropHrefs,
   previews = {},
 } = Astro.props;
 
 const pictures = PICTURES.map((picture) => {
   const edition = picture.themed ? theme : "light";
+  // The plain code has no ground to leave out either.
+  const bare = picture.themed && backdrop === "none";
   return {
     ...picture,
-    src: previews[picture.kind] ?? pictureUrl(imageUrl, picture.kind, edition),
-    png: pictureUrl(imageUrl, picture.kind, edition, { format: "png", download: true }),
-    svg: pictureUrl(imageUrl, picture.kind, edition, { format: "svg", download: true }),
+    // A see-through dark picture has cream words: shown on the page's cream
+    // they would be gone, so it is shown on the ink it is made to lie on.
+    onDark: bare && edition === "dark",
+    bare,
+    src: previews[picture.kind] ?? pictureUrl(imageUrl, picture.kind, edition, { backdrop }),
+    png: pictureUrl(imageUrl, picture.kind, edition, { format: "png", download: true, backdrop }),
+    svg: pictureUrl(imageUrl, picture.kind, edition, { format: "svg", download: true, backdrop }),
   };
 });
 const texts = promoTexts(orgName, joinUrl);
-const snippets = embedSnippets(orgName, embedJoinUrl, embedImageUrl, theme);
+const snippets = embedSnippets(orgName, embedJoinUrl, embedImageUrl, theme, backdrop);
 const editions: Array<{ id: MaterialTheme; label: string }> = [
   { id: "light", label: "Lys" },
   { id: "dark", label: "Mørk" },
+];
+const backdrops: Array<{ id: MaterialBackdrop; label: string }> = [
+  { id: "solid", label: "Med bakgrunn" },
+  { id: "none", label: "Uten bakgrunn" },
 ];
 ---
 
@@ -87,30 +103,60 @@ const editions: Array<{ id: MaterialTheme; label: string }> = [
   <Stack gap="md">
     <div class="materials__head">
       <Heading level={3}>Bilder</Heading>
-      <nav class="materials__editions" aria-label="Utgave">
-        {
-          editions.map((edition) => (
-            <a
-              class="materials__edition"
-              href={themeHrefs[edition.id]}
-              aria-current={edition.id === theme ? "true" : undefined}
-            >
-              {edition.label}
-            </a>
-          ))
-        }
-      </nav>
+      <div class="materials__choices">
+        <nav class="materials__editions" aria-label="Utgave">
+          {
+            editions.map((edition) => (
+              <a
+                class="materials__edition"
+                href={themeHrefs[edition.id]}
+                aria-current={edition.id === theme ? "true" : undefined}
+              >
+                {edition.label}
+              </a>
+            ))
+          }
+        </nav>
+        <nav class="materials__editions" aria-label="Bakgrunn">
+          {
+            backdrops.map((choice) => (
+              <a
+                class="materials__edition"
+                href={backdropHrefs[choice.id]}
+                aria-current={choice.id === backdrop ? "true" : undefined}
+              >
+                {choice.label}
+              </a>
+            ))
+          }
+        </nav>
+      </div>
     </div>
     <Text variant="small">
       PNG passer nesten overalt. SVG er for trykkeriet, og for dere som vil ha helt skarp utskrift i
       alle størrelser.
     </Text>
+    {
+      backdrop === "none" && (
+        <Text variant="small">
+          Uten bakgrunn er bildene gjennomsiktige, til å legge oppå deres egen bakgrunn: en farget
+          nettside, et bilde eller et lysark. Velg lys utgave til en lys bakgrunn og mørk til en
+          mørk. Til utskrift og sosiale medier passer det best med bakgrunn.
+        </Text>
+      )
+    }
 
     <ul class="materials__grid">
       {
         pictures.map((picture) => (
           <li class="materials__item">
-            <div class="materials__preview">
+            <div
+              class:list={[
+                "materials__preview",
+                picture.bare && "materials__preview--bare",
+                picture.onDark && "materials__preview--dark",
+              ]}
+            >
               <img
                 class="materials__image"
                 src={picture.src}
@@ -224,6 +270,11 @@ const editions: Array<{ id: MaterialTheme; label: string }> = [
     justify-content: space-between;
     gap: var(--sm-space-sm);
   }
+  .materials__choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sm-space-sm);
+  }
   /* Two ordinary links drawn as one control: the edition is an address. */
   .materials__editions {
     display: inline-flex;
@@ -281,6 +332,14 @@ const editions: Array<{ id: MaterialTheme; label: string }> = [
     background: var(--sm-bg);
     border: 1px solid var(--sm-border);
     border-radius: var(--sm-radius-md);
+  }
+  .materials__preview--dark {
+    background: var(--sm-ink);
+    border-color: var(--sm-ink);
+  }
+  /* A see-through picture has no edge to cast a shadow from. */
+  .materials__preview--bare .materials__image {
+    box-shadow: none;
   }
   .materials__image {
     display: block;

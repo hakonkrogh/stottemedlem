@@ -1,5 +1,6 @@
 import {
   MATERIAL_SIZES,
+  type MaterialBackdrop,
   type MaterialKind,
   type MaterialTheme,
   QR_CARD_HEIGHT,
@@ -85,16 +86,31 @@ export const PICTURES: Picture[] = [
   },
 ];
 
+/**
+ * The Materiell screen's own address for a choice of edition and background.
+ * The usual choice (light, with its background) is the bare address.
+ */
+export function materialsPath(base: string) {
+  return (theme: MaterialTheme, backdrop: MaterialBackdrop): string => {
+    const query: string[] = [];
+    if (theme === "dark") query.push("utgave=mork");
+    if (backdrop === "none") query.push("bakgrunn=uten");
+    return query.length > 0 ? `${base}?${query.join("&")}` : base;
+  };
+}
+
 /** One picture's address: `base` is the organization's `/qr` address. */
 export function pictureUrl(
   base: string,
   kind: PictureKind,
   theme: MaterialTheme,
-  options: { format?: "svg" | "png"; download?: boolean } = {},
+  options: { format?: "svg" | "png"; download?: boolean; backdrop?: MaterialBackdrop } = {},
 ): string {
   const query: string[] = [];
   if (kind !== "card") query.push(`variant=${kind}`);
   if (theme === "dark" && kind !== "qr") query.push("theme=dark");
+  // The plain code is nothing but a code on white: it has no ground to leave out.
+  if (options.backdrop === "none" && kind !== "qr") query.push("backdrop=none");
   // The plain code is a PNG unless asked otherwise, everything else an SVG.
   const usual = kind === "qr" ? "png" : "svg";
   const format = options.format ?? "svg";
@@ -169,10 +185,11 @@ export function embedSnippets(
   joinUrl: string,
   imageBase: string,
   theme: MaterialTheme,
+  backdrop: MaterialBackdrop = "solid",
 ): PromoText[] {
   const alt = escapeAttribute(`Bli støttemedlem i ${orgName}`);
   const snippet = (kind: "card" | "button", width: number, height: number) =>
-    `<a href="${joinUrl}"><img src="${escapeAttribute(pictureUrl(imageBase, kind, theme))}" alt="${alt}" width="${width}" height="${height}"></a>`;
+    `<a href="${joinUrl}"><img src="${escapeAttribute(pictureUrl(imageBase, kind, theme, { backdrop }))}" alt="${alt}" width="${width}" height="${height}"></a>`;
   return [
     {
       id: "kode-knapp",
