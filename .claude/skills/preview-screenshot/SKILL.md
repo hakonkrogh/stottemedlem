@@ -325,10 +325,11 @@ in its own first lines of output; `devlog.sh port` reads it back.
   and weight against the real PNG.
   The ORGANIZATION's QR card (`qrCardSvg`) got the same treatment on
   2026-09-10, in the simplest form there is: no wrapper component, just a
-  `QR_CARD_PREVIEW_SRC` in `storyFixtures.ts` that calls `qrCardSvg` and
-  encodes it as a `data:image/svg+xml` URI, which the story passes as
-  `OrgQrCard`'s `previewSrc`. So `backoffice-oversikt--default` now shows a
-  real card. Reach for a data URI whenever the component just needs an `<img>`
+  fixture in `storyFixtures.ts` that calls `qrCardSvg` and encodes it as a
+  `data:image/svg+xml` URI. Since 2026-12-02 that fixture is
+  `materialPreviews(theme)`, passed as `MaterialsScreen`'s `previews`, and
+  the story showing real pictures is `backoffice-materiell--default` (the
+  card left the front page). Reach for a data URI whenever the component just needs an `<img>`
   to point at something; reach for a wrapper component (MemberCardStory) when
   the story needs the drawing INSIDE the page's own markup.
 - **Reviewing the org back office**: every screen has a story that renders

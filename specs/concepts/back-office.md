@@ -5,14 +5,15 @@
 ## Definition
 The **back office** is the signed-in surface an [administrator](administrator.md)
 works in on behalf of one [organization](organization.md). It is deliberately
-small: an organization is **four places**, and everything the product lets an
+small: an organization is **five places**, and everything the product lets an
 administrator do sits in one of them.
 
 | Place | What it is for |
 |-------|----------------|
-| **Oversikt** | The front page: how the organization is doing, and its [QR code card](../use-cases/promote-with-qr-card.md) |
+| **Oversikt** | The front page: how the organization is doing |
 | **Medlemmer** | The [member list](../use-cases/curate-member-list.md), one member at a time, and writing to them |
 | **Medlemskap** | The [membership](membership-tier.md) offer supporters are shown |
+| **Materiell** | What the organization prints, posts and pastes to be found: the [QR code card](../use-cases/promote-with-qr-card.md) and the rest of its promotional material |
 | **Innstillinger** | The organization's own details — profile, visual identity, the public addresses it has been given, its [Vipps API keys](vipps-api-keys.md), and who may act for it |
 
 They are presented in that order, and **settings comes last**: it is where an
@@ -22,26 +23,26 @@ work is.
 ## Why it exists
 An administrator is a volunteer who comes back a few times a year. What they
 need is to find the thing they came for immediately and to see, without
-hunting, whether anything needs their attention. Naming the four places once —
-and showing all four on every screen — means the back office can be learned in
+hunting, whether anything needs their attention. Naming the five places once,
+and showing all five on every screen, means the back office can be learned in
 one visit and never has to be re-learned.
 
 ## Rules & invariants
-- **Every screen shows all four places**, with the one you are in marked. They
+- **Every screen shows all five places**, with the one you are in marked. They
   are ordinary addresses: each can be linked to, bookmarked, opened in a new
   window and reloaded, and moving between them is a page of its own — nothing
   here is a widget that only works while you keep the tab open.
-- **All four stay visible even on the narrowest screen.** Each place has a
+- **All five stay visible even on the narrowest screen.** Each place has a
   symbol as well as a name: where there is room both are shown, and where there
   is not, the symbols carry the row — together with any number a place is
-  wearing, which is the part worth seeing at a glance. The four are never
+  wearing, which is the part worth seeing at a glance. The five are never
   collapsed behind a menu, and never pushed off the edge into a row that has to
   be scrolled to discover them. Their names remain available to anyone whose
   reading is not visual.
 - Screens that belong to a place live **under** it: the Vipps keys and the
   organization's [administrators](administrator.md) belong to Innstillinger, a
   single member and writing to the members belong to Medlemmer, and a
-  membership's form belongs to Medlemskap. Being deeper in never loses the four
+  membership's form belongs to Medlemskap. Being deeper in never loses the five
   places.
 - **Every such subpage offers the way back at both ends** — at the top, where
   someone who opened the wrong thing looks first, and at the bottom, where
@@ -54,9 +55,7 @@ one visit and never has to be re-learned.
   [organization's figures](organization-figures.md): what a year of support is
   worth, how many people stand behind it, and what this period has added and
   taken away. That is the question they came back with, and it is not one any
-  other place answers. After the figures, the
-  [QR code card](../use-cases/promote-with-qr-card.md) the organization hangs
-  up and shares. **The one exception is an organization that cannot take
+  other place answers. **The one exception is an organization that cannot take
   payments yet**: its front page opens with the setup guide instead of the
   plain warnings
   ([Set up a supporting membership](../use-cases/set-up-supporting-membership.md)).
@@ -73,14 +72,21 @@ one visit and never has to be re-learned.
   [memberships](membership-tier.md) here would be a second copy of a place that
   is never far, and it would take the room the figures need. The front page
   answers "how are we doing"; the membership place answers "what do we offer".
-- **The front page shows the [QR code card](../use-cases/promote-with-qr-card.md),
-  it does not just name its address.** The card is one of the addresses the
-  organization shares, and it is also a picture the organization prints and
-  hangs up. An address alone tells an administrator nothing about what comes
-  out of the printer, so the card is shown as the card it is, with the two ways
-  of taking it away (the whole card, and the plain code) beside it. This is not
-  a second door to somewhere else: no other place in the back office owns the
-  card, and the picture IS the thing.
+- **Promotional material has a place of its own, Materiell, and is not on the
+  front page.** The [QR code card](../use-cases/promote-with-qr-card.md) stood
+  on the front page until 2026-12-02. It moved when it stopped being one
+  picture: an organization now gets a poster, pictures for a feed and a story,
+  a banner, a slide, a button, and words to paste, each in a light and a dark
+  edition. That is a job an administrator comes for on purpose ("we have a
+  concert on Saturday"), not something to scroll past under the figures. It
+  sits after Medlemskap, the offer it advertises, and before Innstillinger.
+- **Materiell shows every picture, it does not just name it.** Each one is
+  printed, posted or projected, and a name alone tells an administrator
+  nothing about what comes out. So each is shown as the picture it is, with
+  the ways of taking it away beside it.
+- **Light or dark is an address, like everything else.** Choosing the dark
+  edition on Materiell is a page of its own that can be reloaded and sent to
+  another administrator, not a switch that lives only in the open page.
 - **The front page counts the members; it does not list them.** No member is
   named here and no list is repeated: the member list is one click away and
   says everything about a person that the front page could. **How many
@@ -156,8 +162,10 @@ one visit and never has to be re-learned.
   [Curate the member list](../use-cases/curate-member-list.md) and
   [Export the member list](../use-cases/export-member-list.md).
 - Its front page states the
-  [organization's figures](organization-figures.md) and shows the
-  [QR code card](../use-cases/promote-with-qr-card.md).
+  [organization's figures](organization-figures.md).
+- Its Materiell place holds the
+  [QR code card](../use-cases/promote-with-qr-card.md) and the rest of the
+  promotional material.
 
 ## Referenced by
 - [Use case: Access the back office](../use-cases/access-the-back-office.md)

@@ -12,8 +12,9 @@ import { CARD_FONT_DATA_URI, CARD_FONT_FAMILY } from "./cardFont";
  * member's card is rasterized here, and so is the plain QR code an
  * organization downloads as PNG: a code is drawn once, as SVG, and whoever
  * wants pixels rasterizes THAT drawing, so no second renderer can hand out a
- * code that looks different (qr-codes.md). The organization's card itself is
- * only ever served as SVG. Both cards are set in the typeface `cardFont.ts`
+ * code that looks different (qr-codes.md). The organization's card and the
+ * rest of its promotional material are rasterized here too, when a PNG is
+ * asked for. Both cards are set in the typeface `cardFont.ts`
  * carries; the plain code has no text on it at all.
  *
  * A shared card has to preview in a social feed and travel in an email, and

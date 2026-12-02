@@ -5,9 +5,11 @@
 
 ## Goal
 An organization turns its [join page](../concepts/join-page.md)
-into something physical and visual — a QR code card it can print, hand out, and
-put on external websites — so supporters standing in front of a poster or
-browsing the organization's own site can join in seconds.
+into something physical and visual: a QR code card it can print, hand out and
+put on external websites, and around it a set of **promotional material** in
+the shapes its community actually looks at (a wall, a feed, a story, a
+newsletter, a big screen, its own website). Supporters standing in front of a
+poster or browsing the organization's own site can then join in seconds.
 
 ## Actors
 - **Organization administrator** — obtains the card and puts it where the
@@ -48,14 +50,17 @@ browsing the organization's own site can join in seconds.
    opens **Vipps directly** — the supporter lands in the payment for that
    organization's [join flow](join-as-supporting-member.md) with no page in
    between, no typing, no searching.
-4. The **back office shows the card itself** on the organization's front page,
-   after the organization's figures. The card is a thing an
-   organization prints and hangs up, and an address on its own says nothing
-   about what will come out of the printer, so the administrator sees the very
-   picture the product serves.
+4. The **back office shows the card itself**, in a place of its own called
+   **Materiell** ([back office](../concepts/back-office.md)). The card is a
+   thing an organization prints and hangs up, and an address on its own says
+   nothing about what will come out of the printer, so the administrator sees
+   the very picture the product serves. It stood on the front page until
+   2026-12-02, and moved when it became one of many.
 5. The administrator can **download** the card, and the QR code alone, as image
-   files suitable for both print and web, from where the card is shown. Both
-   are offered because they are different jobs: the whole card is what gets
+   files suitable for both print and web, from where the card is shown. Every
+   picture comes as a PNG, which goes almost anywhere, and as an SVG, which a
+   print shop wants and which stays sharp at any size. Both the card and the
+   code are offered because they are different jobs: the whole card is what gets
    printed and hung up, and the plain code is what goes into a poster, a
    newsletter or a programme the organization lays out itself. **The plain code
    is the same code the card carries**, heart and all
@@ -74,7 +79,46 @@ browsing the organization's own site can join in seconds.
    corner of its own. The address the back office shows an administrator is the
    address that answers, with no session, from anywhere. Like the page's own
    address, it may move only if the former one keeps leading to it.
-7. The **marketing front page** showcases this: it shows a live preview of a
+7. Around the card the product offers **more promotional material**, all on
+   Materiell, all ready without any setup, all carrying the organization's own
+   name and the same code:
+   - a **poster** (A4) for the noticeboard, the door or the programme;
+   - a square **post** and an upright **story** for social media. The story
+     leaves its lower part free, which is where a link is placed;
+   - a wide **banner** for a website, a newsletter or an event page;
+   - a **big-screen slide** to project in the interval or show on a screen in
+     the room;
+   - a small **button** for the organization's own website, which carries no
+     code and no name: it is pressed, not scanned, and it stands on a page
+     that already says whose it is.
+
+   The poster and the slide also spell the join page's address out, for the
+   person in the room without a camera at hand. All of them are drawn in the
+   same hand as the card (step 2): one typeface, ink, and the heart as the
+   only colour, so whatever an organization puts out reads as one thing. Each
+   carries the [brand attribution](../concepts/brand-attribution.md).
+8. Every picture exists in a **light and a dark edition**. The light one is
+   what gets printed; the dark one is for a dark website, a dark feed or a
+   dimmed room. The dark edition is the same picture turned over, the ink as
+   the ground and the page's cream as the words
+   ([brand palette](../concepts/brand-palette.md)). **The code itself is never
+   turned over**: a phone expects a dark code on a light ground, so on a dark
+   picture the code keeps a white tile of its own. For the same reason the
+   plain QR code has one edition only. The administrator chooses the edition
+   once for the whole screen, and what is shown, downloaded and offered as
+   paste-in code all follow it.
+9. The administrator gets **words to copy** as well as pictures: the join
+   page's address, a post for social media, a paragraph for a newsletter or an
+   e-mail, a short text message, and a few lines to say out loud from a stage.
+   They are written in the organization's own voice, carry its name and its
+   address, and promise only what the product does: a yearly amount, paid with
+   Vipps, that the member can stop whenever they want. They are a starting
+   point; the organization is told it may rewrite them. Copying is one press,
+   answered in the button
+   ([answering an action](../concepts/answering-an-action.md)).
+10. For the organization's own website there is **paste-in code** for the
+    button and for the card, each a picture that leads to the join page.
+11. The **marketing front page** showcases this: it shows a live preview of a
    ready-made card so a prospective organization sees what it gets before signing
    up. The preview is illustrative — its QR code points back at the marketing
    site itself — and carries no download or embed tooling; those belong to the
@@ -85,14 +129,24 @@ browsing the organization's own site can join in seconds.
       without any extra setup.
 - [ ] Scanning the QR code on a phone lands the supporter directly in Vipps,
       paying that organization's annual fee — with no intermediate page of ours.
-- [ ] The organization sees its own card in the back office, without asking for
-      it and without opening an address to find out what it looks like.
+- [ ] The organization sees its own card in the back office, under Materiell,
+      without asking for it and without opening an address to find out what it
+      looks like. The same holds for every other picture there.
+- [ ] Every picture can be downloaded as PNG and as SVG, in a light and a dark
+      edition; the plain QR code in the light one only.
+- [ ] The code on every picture, in both editions, scans. This is measured on
+      the rasterized picture, not judged by eye.
+- [ ] No picture cuts the organization's name: a long name is set smaller or on
+      more lines.
+- [ ] Each ready-made text carries the organization's name and its join
+      address, and can be copied with one press.
+- [ ] The paste-in code follows the chosen edition and leads to the join page.
 - [ ] The card and the plain QR code can be downloaded as images usable in print
       and on the web, from where the card is shown.
 - [ ] The card carries the organization's own name, and an address that names no
       organization produces no card.
-- [ ] The card carries no colour but the heart, and reads in the product's own
-      typeface wherever it is shown: in the back office, embedded on a club's
+- [ ] The card, and every other picture, carries no colour but the heart, and
+      reads in the product's own typeface wherever it is shown: in the back office, embedded on a club's
       website, and on paper.
 - [ ] The code still scans, with the heart on it, off a printed card held up to
       a phone. This is measured rather than eyeballed, and a change that makes
@@ -107,8 +161,13 @@ browsing the organization's own site can join in seconds.
       organizations can see what they get before signing up.
 
 ## Out of scope
-- Customizing the card's look (colors, logos, layout) beyond the organization's
-  name.
+- Customizing a picture's look (colors, logos, layout) beyond the
+  organization's name and the choice of light or dark.
+- The organization's own logo or photograph on the pictures. They carry its
+  name only, for now.
+- Printing, ordering print, or a print-ready PDF with bleed and crop marks.
+- Posting to social media on the organization's behalf, or sending the texts:
+  the organization uses its own channels.
 - Cards for anything other than the join page (e.g. renewal-specific or
   campaign-specific codes).
 - Tracking/analytics on scans and embeds.
@@ -116,7 +175,8 @@ browsing the organization's own site can join in seconds.
 ## Related
 - [Concept: Join page](../concepts/join-page.md)
 - [Concept: Organization](../concepts/organization.md)
-- [Concept: Back office](../concepts/back-office.md) - where the card is shown
+- [Concept: Back office](../concepts/back-office.md) - Materiell, the place
+  where the card and the rest are shown
 - [Concept: Brand palette](../concepts/brand-palette.md) - the card is the
   palette minus the green
 - [Concept: Brand mark](../concepts/brand-mark.md) - the heart on it is drawn,

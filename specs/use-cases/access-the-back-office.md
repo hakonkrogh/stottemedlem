@@ -31,8 +31,8 @@ From the administrator's point of view:
 3. The chosen or created organization becomes the **active** organization — the
    one whose data every subsequent action reads and changes. The administrator
    lands on its **front page** and can reach any of the
-   [back office](../concepts/back-office.md)'s four places — overview,
-   settings, members, memberships — from every screen, seeing at a glance
+   [back office](../concepts/back-office.md)'s five places (overview, members,
+   memberships, promotional material, settings) from every screen, seeing at a glance
    which of them has something waiting.
 4. The administrator can switch to another organization they administer, or create
    an additional one, at any time.
@@ -50,7 +50,7 @@ From the administrator's point of view:
 - [ ] An administrator with several organizations chooses which one to enter.
 - [ ] The active organization can be switched, and further organizations created,
       from anywhere in the back office.
-- [ ] From every screen the administrator can see the organization's four
+- [ ] From every screen the administrator can see the organization's five
       places, which one they are in, and which of them has something that is
       not yet in order.
 - [ ] Every place is its own address: it can be linked to, bookmarked and
@@ -69,7 +69,7 @@ From the administrator's point of view:
   [Set up a supporting membership](set-up-supporting-membership.md).
 
 ## Related
-- [Concept: Back office](../concepts/back-office.md) — the four places an
+- [Concept: Back office](../concepts/back-office.md) — the five places an
   organization is, and how they are presented
 - [Concept: Presenting and editing](../concepts/presenting-and-editing.md)
 - [Concept: Administrator](../concepts/administrator.md)

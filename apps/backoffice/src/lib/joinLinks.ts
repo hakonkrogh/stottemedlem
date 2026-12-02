@@ -58,6 +58,14 @@ export function readableJoinTermsUrl(slug: string): string {
   return `${readableShareableOrigin()}${joinPageTermsPath(slug)}`;
 }
 
+/**
+ * The organization's QR code card address in the ASCII form a machine reads:
+ * what goes into the code an organization pastes into its own website.
+ */
+export function shareableQrCardUrl(slug: string): string {
+  return `${shareableOrigin()}${joinPageQrPath(slug)}`;
+}
+
 /** The organization's QR code card address, the way a person reads it. This
  *  is the image posters and other websites embed
  *  (specs/use-cases/promote-with-qr-card.md). It sits beneath the join page,

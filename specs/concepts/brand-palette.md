@@ -39,6 +39,18 @@ it too, for the reason below.
   is one too many. The member card carried a moss rule and a moss valid year
   for a while, the QR card a moss line over the organization's name; the
   year is ink now, and the member card's rule went altogether.
+- **The organization's promotional pictures follow the cards' rule.** The
+  poster, the feed pictures, the banner, the slide and the button
+  ([Promote membership](../use-cases/promote-with-qr-card.md)) present one
+  organization to a stranger, exactly as the QR card does, so they carry no
+  green either: ground, ink and the heart.
+- **A dark edition is the same palette turned over, not a second palette.**
+  The QR card and the promotional pictures each exist in a dark edition, for a
+  dark website, a dark feed or a dimmed room. Its ground is the cards' own
+  ink and its words are the page's own cream; nothing new is introduced, and
+  the heart is the same red. The member card has no dark edition. **A QR code
+  is never turned over**: on a dark picture it keeps a white tile of its own,
+  because a phone reads a dark code on a light ground.
 - **A card is set in the brand's one typeface, and carries it.** Both cards
   are Fraunces, the same cut the website's headings use, so what a person is
   handed on paper reads as what they saw on the screen. Because a card is

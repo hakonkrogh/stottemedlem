@@ -1,10 +1,18 @@
 import { getOrganizationBySlug } from "@stottemedlem/db";
-import { qrCardSvg, qrSvg } from "@stottemedlem/qr";
+import {
+  MATERIAL_SIZES,
+  type MaterialKind,
+  type MaterialTheme,
+  materialSvg,
+  QR_CARD_WIDTH,
+  qrCardSvg,
+  qrSvg,
+} from "@stottemedlem/qr";
 import type { APIRoute } from "astro";
 import { withEmbeddedCardFont } from "../../../lib/cardFont";
 import { renderCardPng } from "../../../lib/cardImage";
 import { getDb } from "../../../lib/db";
-import { shareableJoinUrl } from "../../../lib/joinLinks";
+import { readableJoinUrl, shareableJoinUrl } from "../../../lib/joinLinks";
 
 /**
  * An organization's QR code card (and plain QR code) as an image.
@@ -16,7 +24,14 @@ import { shareableJoinUrl } from "../../../lib/joinLinks";
  *   GET /bli-medlem/[slug]/qr                        → card as SVG (default)
  *   GET /bli-medlem/[slug]/qr?variant=qr&format=png  → plain QR code as PNG
  *   GET /bli-medlem/[slug]/qr?variant=qr&format=svg  → plain QR code as SVG
- *   ?download=1  serve as attachment
+ *   ?variant=poster|square|story|banner|screen|button  → the card's siblings
+ *   ?theme=dark     the dark edition (everything but the plain code)
+ *   ?format=png     a raster instead of the SVG
+ *   ?download=1     serve as attachment
+ *
+ * The siblings are the rest of the organization's promotional material
+ * (packages/qr/src/materials.ts): the same name and the same code in the
+ * shapes a wall, a feed, a story, a website and a big screen ask for.
  *
  * It lives beneath the join page rather than under an API path because it is
  * one of the organization's public addresses: an administrator reads it, pastes
@@ -49,6 +64,71 @@ const CACHE_HEADER = "public, max-age=3600, s-maxage=86400";
 /** Print-quality: the plain code is downloaded to be put on paper. */
 const QR_PNG_WIDTH = 1024;
 
+/**
+ * How wide each picture is rasterized. The feed pictures and the slide are
+ * the sizes those surfaces ask for; the poster is A4 at 200 dots an inch; the
+ * card and the button are twice their drawn size, for sharp screens.
+ */
+const PNG_WIDTHS: Record<MaterialKind | "card", number> = {
+  card: QR_CARD_WIDTH * 2,
+  poster: 1654,
+  square: 1080,
+  story: 1080,
+  banner: 1200,
+  screen: 1920,
+  button: MATERIAL_SIZES.button.width * 2,
+};
+
+/** What each download is called on the administrator's own machine. */
+const FILE_NAMES: Record<MaterialKind | "card", string> = {
+  card: "kort",
+  poster: "plakat",
+  square: "innlegg",
+  story: "story",
+  banner: "banner",
+  screen: "storskjerm",
+  button: "knapp",
+};
+
+function isPicture(variant: string): variant is MaterialKind | "card" {
+  return variant in PNG_WIDTHS;
+}
+
+const RASTER_CACHE = "org-material-rasters";
+
+/**
+ * A raster, drawn once and kept.
+ *
+ * Rasterizing is the most expensive thing this address does, and it is public,
+ * so the same picture is not drawn for every asker. The key is a digest of the
+ * drawing itself: an organization that changes its name asks for a picture
+ * that does not exist yet and gets it drawn, with nothing to invalidate.
+ * Keeping it is an optimization only, so a cache that will not answer costs
+ * nobody their picture.
+ */
+async function cachedPng(svg: string, width: number): Promise<Uint8Array<ArrayBuffer>> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${width}:${svg}`));
+  const hex = Array.from(new Uint8Array(digest))
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+  const key = `https://rasters.invalid/${hex}.png`;
+  try {
+    const cache = await caches.open(RASTER_CACHE);
+    const kept = await cache.match(key);
+    if (kept) return new Uint8Array(await kept.arrayBuffer());
+    const png = await renderCardPng(svg, width);
+    await cache.put(
+      key,
+      new Response(png, {
+        headers: { "Content-Type": "image/png", "Cache-Control": "public, s-maxage=2592000" },
+      }),
+    );
+    return png;
+  } catch {
+    return renderCardPng(svg, width);
+  }
+}
+
 export const GET: APIRoute = async ({ params, url }) => {
   const slug = params.slug ?? "";
   if (!SLUG_PATTERN.test(slug)) {
@@ -62,6 +142,7 @@ export const GET: APIRoute = async ({ params, url }) => {
 
   const variant = url.searchParams.get("variant") ?? "card";
   const format = url.searchParams.get("format") ?? (variant === "qr" ? "png" : "svg");
+  const theme: MaterialTheme = url.searchParams.get("theme") === "dark" ? "dark" : "light";
   const download = url.searchParams.get("download") === "1";
   const joinUrl = shareableJoinUrl(slug);
 
@@ -72,14 +153,31 @@ export const GET: APIRoute = async ({ params, url }) => {
     }
   };
 
-  if (variant === "card") {
-    if (format !== "svg") {
-      return new Response("Kortet serveres som SVG; be om variant=qr for PNG.", { status: 400 });
+  if (format !== "svg" && format !== "png") {
+    return new Response("Ukjent format. Bruk format=png eller format=svg.", { status: 400 });
+  }
+
+  if (isPicture(variant)) {
+    const svg =
+      variant === "card"
+        ? qrCardSvg({ joinUrl, organizationName: organization.name, theme })
+        : materialSvg(variant, {
+            joinUrl,
+            organizationName: organization.name,
+            theme,
+            displayUrl: readableJoinUrl(slug),
+          });
+    const name = `stottemedlem-${FILE_NAMES[variant]}-${slug}${theme === "dark" ? "-mork" : ""}`;
+    if (format === "png") {
+      // Rasterized from the very drawing the SVG hands out, with the typeface
+      // the rasterizer holds, so the two can never disagree.
+      headers.set("Content-Type", "image/png");
+      attach(`${name}.png`);
+      return new Response(await cachedPng(svg, PNG_WIDTHS[variant]), { headers });
     }
     headers.set("Content-Type", "image/svg+xml; charset=utf-8");
-    attach(`stottemedlem-kort-${slug}.svg`);
-    const card = qrCardSvg({ joinUrl, organizationName: organization.name });
-    return new Response(withEmbeddedCardFont(card), { headers });
+    attach(`${name}.svg`);
+    return new Response(withEmbeddedCardFont(svg), { headers });
   }
 
   if (variant === "qr") {
@@ -89,18 +187,14 @@ export const GET: APIRoute = async ({ params, url }) => {
       // nothing about the heart in the middle, so it would quietly hand an
       // organization a different-looking code than every other surface.
       // No text on this one, so the embedded typeface never comes up.
-      const png = await renderCardPng(await qrSvg(joinUrl), QR_PNG_WIDTH);
       headers.set("Content-Type", "image/png");
       attach(`stottemedlem-qr-${slug}.png`);
-      return new Response(png, { headers });
+      return new Response(await cachedPng(await qrSvg(joinUrl), QR_PNG_WIDTH), { headers });
     }
-    if (format === "svg") {
-      headers.set("Content-Type", "image/svg+xml; charset=utf-8");
-      attach(`stottemedlem-qr-${slug}.svg`);
-      return new Response(await qrSvg(joinUrl), { headers });
-    }
-    return new Response("Ukjent format. Bruk format=png eller format=svg.", { status: 400 });
+    headers.set("Content-Type", "image/svg+xml; charset=utf-8");
+    attach(`stottemedlem-qr-${slug}.svg`);
+    return new Response(await qrSvg(joinUrl), { headers });
   }
 
-  return new Response("Ukjent variant. Bruk variant=card eller variant=qr.", { status: 400 });
+  return new Response("Ukjent variant.", { status: 400 });
 };

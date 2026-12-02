@@ -72,18 +72,24 @@ Distinct from the *member's personal referral* QR (`specs/use-cases/earn-hearts-
   persisted orgs: it printed "Og" mid-name and let a stranger put any name on a
   card. `?name=` is now ignored, and the URL shape is otherwise unchanged
   because embeds depend on it.
-- **Backoffice front page** (`OrgQrCard.astro`, inside `OrgOverviewScreen`):
-  the card is SHOWN, as `<img src="/bli-medlem/<slug>/qr">`, with both downloads and
-  the embed address beside it (`specs/use-cases/promote-with-qr-card.md`,
-  `specs/concepts/back-office.md`). Two things make it reviewable and correct:
-  the component takes a `previewSrc` so a story can inline the card (Storybook
-  serves no app routes), and the card's `FONT` is `system-ui`, so unlike the
-  MEMBER card it needs no embedded webfont to render inside an `<img>`. The
-  same `system-ui` plus the ❤️ emoji in its footer is why the card has no PNG
-  variant: resvg holds one embedded text font and no colour-emoji font, so
-  rasterizing it would silently change the typeface and drop the heart. The
-  printable pair on offer is therefore the card as SVG (vector, scales) and the
-  plain code as a 1024px PNG.
+- **Backoffice Materiell tab** (`MaterialsScreen.astro`, page
+  `o/[slug]/materiell`, since 2026-12-02; before that the card stood on the
+  front page in `OrgQrCard.astro`, now deleted): every picture is SHOWN, as
+  `<img src="/bli-medlem/<slug>/qr?variant=...">`, with PNG and SVG downloads
+  (`specs/use-cases/promote-with-qr-card.md`, `specs/concepts/back-office.md`).
+  The pictures are the QR card plus its siblings from
+  `packages/qr/src/materials.ts` (`materialSvg(kind, {...})`: poster, square,
+  story, banner, screen, button), each with `theme: "light" | "dark"`. The
+  list of pictures, the ready texts and the paste-in code live in
+  `apps/backoffice/src/lib/materials.ts`. The address takes
+  `?variant=`, `?theme=dark`, `?format=png|svg`, `?download=1`; PNGs are
+  rasterized by resvg with the embedded Fraunces and kept in the Cache API
+  under a digest of the drawing. Dark is the address `?utgave=mork` on the
+  tab. A story inlines the pictures through `materialPreviews(theme)` in
+  `storyFixtures.ts` (Storybook serves no app routes). In the dark edition
+  the code sits on a white tile; decode every dark raster with `verify-qr`
+  after touching a layout (all twelve decoded 2026-12-02, smallest floor
+  248 px on the dark banner drawn at 1200 px).
 - **Marketing** front page (`apps/marketing/src/pages/index.astro`): a static
   QR-card *preview* for prospective orgs — `qrCardSvg(...)` is called in the Astro
   frontmatter (build time) and inlined as SVG, so there is no client JS and no

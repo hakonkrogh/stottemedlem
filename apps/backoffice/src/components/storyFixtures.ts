@@ -6,13 +6,20 @@
 // back office can be clicked through in Storybook without running the app.
 import { CANONICAL_ORIGIN, CANONICAL_ORIGIN_DISPLAY, DPA_VERSION } from "@stottemedlem/core";
 import type { MembershipTier, Organization, OrganizationStats } from "@stottemedlem/db";
-import { qrCardSvg } from "@stottemedlem/qr";
+import {
+  type MaterialKind,
+  type MaterialTheme,
+  materialSvg,
+  qrCardSvg,
+  qrSvg,
+} from "@stottemedlem/qr";
 import {
   FIXTURE_BANNER_URL,
   FIXTURE_LOGO_URL,
 } from "@stottemedlem/ui/components/OrgIdentityHeader.fixtures.ts";
 import type { AdministratorEntry, PendingInviteEntry } from "../lib/administrators";
 import { withEmbeddedCardFont } from "../lib/cardFont";
+import type { PictureKind } from "../lib/materials";
 import type { OrgIdentity } from "../lib/orgImages";
 import type { OrgWarning } from "../lib/orgWarnings";
 import { orgWarnings } from "../lib/orgWarnings";
@@ -87,23 +94,37 @@ export const ORG_PATH = `/o/${ORG.slug}`;
 export const JOIN_URL = `${CANONICAL_ORIGIN_DISPLAY}/bli-medlem/${ORG.slug}`;
 export const TERMS_URL = `${JOIN_URL}/vilkar`;
 export const QR_CARD_URL = `${JOIN_URL}/qr`;
+/** The same two addresses in the form a machine reads, for pasted code. */
+export const EMBED_JOIN_URL = `${CANONICAL_ORIGIN}/bli-medlem/${ORG.slug}`;
+export const EMBED_QR_CARD_URL = `${EMBED_JOIN_URL}/qr`;
+
 /**
- * The very card that address serves, drawn here instead of fetched: a story
- * has no worker behind it, and a broken picture would say nothing about how
- * the front page presents the card.
+ * The very pictures the Materiell tab's addresses serve, drawn here instead
+ * of fetched: a story has no worker behind it, and a broken picture would say
+ * nothing about how the tab presents them.
  *
- * With the typeface inside it, exactly as the app serves it: the picture is an
+ * With the typeface inside, exactly as the app serves them: each is an
  * `<img>`, which loads no webfont, so without that the story would review the
- * card in Georgia while every real surface shows Fraunces.
+ * pictures in Georgia while every real surface shows Fraunces.
  */
-export const QR_CARD_PREVIEW_SRC = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
-  withEmbeddedCardFont(
-    qrCardSvg({
-      joinUrl: `${CANONICAL_ORIGIN}/bli-medlem/${ORG.slug}`,
-      organizationName: ORG.name,
-    }),
-  ),
-)}`;
+const PLAIN_CODE_SVG = await qrSvg(EMBED_JOIN_URL);
+
+export function materialPreviews(theme: MaterialTheme): Partial<Record<PictureKind, string>> {
+  const inline = (svg: string) =>
+    `data:image/svg+xml;charset=utf-8,${encodeURIComponent(withEmbeddedCardFont(svg))}`;
+  const options = {
+    joinUrl: EMBED_JOIN_URL,
+    organizationName: ORG.name,
+    displayUrl: JOIN_URL,
+    theme,
+  };
+  const kinds: MaterialKind[] = ["poster", "square", "story", "banner", "screen", "button"];
+  return {
+    card: inline(qrCardSvg(options)),
+    qr: inline(PLAIN_CODE_SVG),
+    ...Object.fromEntries(kinds.map((kind) => [kind, inline(materialSvg(kind, options))])),
+  };
+}
 export const WEBHOOK_URL = `${CANONICAL_ORIGIN}/api/vipps/${ORG.slug}`;
 export const ADMIN_NAME = "Kari Nordmann";
 
@@ -295,6 +316,8 @@ const STORY_ROUTES: Record<string, string> = {
   [`${ORG_PATH}/medlemmer/m-5`]: "backoffice-medlem--nothing-paid-yet",
   [`${ORG_PATH}/medlemmer/m-6`]: "backoffice-medlem--no-way-to-reach",
   [`${ORG_PATH}/medlemskap`]: "backoffice-medlemskap--default",
+  [`${ORG_PATH}/materiell`]: "backoffice-materiell--default",
+  [`${ORG_PATH}/materiell?utgave=mork`]: "backoffice-materiell--dark",
   [`${ORG_PATH}/medlemskap/ny`]: "backoffice-medlemskap-skjema--new-tier",
   [`${ORG_PATH}/medlemskap/tier-1`]: "backoffice-medlemskap-skjema--edit-tier",
   [`${ORG_PATH}/medlemskap/tier-2`]: "backoffice-medlemskap-skjema--edit-tier",

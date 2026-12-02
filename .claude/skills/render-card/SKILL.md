@@ -373,3 +373,21 @@ Run it over EVERY fixture (no `--case`), because a colour can survive on the
 one state you did not draw: the moss `LOGO_RING` only appears with a logo, and
 the moss valid year only when the card is current (2026-09-09, taking the
 green off the member card).
+
+## The promotional material (added 2026-12-02)
+
+    pnpm --filter @stottemedlem/qr build
+    node .claude/skills/render-card/materials.mjs [outDir]
+    # then screenshot <outDir>/index.html (default .card-preview/materials),
+    # about 2300 x 2100, and decode the rasters:
+    for f in .card-preview/materials/*-short-dark.png; do
+      node .claude/skills/verify-qr/decode.mjs "$f" --shrink; done
+
+`render.mjs` knows the two cards only. `materials.mjs` draws the QR card and
+every `materialSvg` kind (poster, square, story, banner, screen, button) for a
+short and a long organization name, light and dark, at the PNG widths the
+public address serves, and prints the milliseconds each raster took (all under
+100 ms on 2026-12-02, the A4 poster the slowest). Use it for any change to
+`packages/qr/src/materials.ts`: a long name is where a layout breaks, and the
+dark edition is where a code stops scanning (its white tile is the quiet zone).
+The button has no code, so `decode.mjs` fails on it by design.

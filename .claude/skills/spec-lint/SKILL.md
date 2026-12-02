@@ -34,3 +34,12 @@ grep had missed, and one months-old rot from stars becoming hearts.
 
 So: rename a spec, then run this. Fixing what it prints is usually one
 `sed -i ''` per file.
+
+## The spec Stop hook only sees Edit and Write (noted 2026-12-02)
+
+`.claude/hooks/spec-sync-stop.sh` decides "specs were touched" from the
+session's Edit / Write tool calls. Spec files changed through a script in Bash
+(a python or sed rewrite) do not count, so the hook blocks the stop even though
+`git status specs/` shows the changes. It is a false alarm: answer it by
+naming the spec files changed. To avoid it, make at least the spec edits with
+the Edit tool.
