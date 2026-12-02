@@ -7,6 +7,7 @@
 import { CANONICAL_ORIGIN, CANONICAL_ORIGIN_DISPLAY, DPA_VERSION } from "@stottemedlem/core";
 import type { MembershipTier, Organization, OrganizationStats } from "@stottemedlem/db";
 import {
+  type MaterialBackdrop,
   type MaterialKind,
   type MaterialTheme,
   materialSvg,
@@ -109,7 +110,10 @@ export const EMBED_QR_CARD_URL = `${EMBED_JOIN_URL}/qr`;
  */
 const PLAIN_CODE_SVG = await qrSvg(EMBED_JOIN_URL);
 
-export function materialPreviews(theme: MaterialTheme): Partial<Record<PictureKind, string>> {
+export function materialPreviews(
+  theme: MaterialTheme,
+  backdrop: MaterialBackdrop = "solid",
+): Partial<Record<PictureKind, string>> {
   const inline = (svg: string) =>
     `data:image/svg+xml;charset=utf-8,${encodeURIComponent(withEmbeddedCardFont(svg))}`;
   const options = {
@@ -117,6 +121,7 @@ export function materialPreviews(theme: MaterialTheme): Partial<Record<PictureKi
     organizationName: ORG.name,
     displayUrl: JOIN_URL,
     theme,
+    backdrop,
   };
   const kinds: MaterialKind[] = ["poster", "square", "story", "banner", "screen", "button"];
   return {

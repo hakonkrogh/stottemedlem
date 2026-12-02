@@ -79,13 +79,15 @@ Distinct from the *member's personal referral* QR (`specs/use-cases/earn-hearts-
   (`specs/use-cases/promote-with-qr-card.md`, `specs/concepts/back-office.md`).
   The pictures are the QR card plus its siblings from
   `packages/qr/src/materials.ts` (`materialSvg(kind, {...})`: poster, square,
-  story, banner, screen, button), each with `theme: "light" | "dark"`. The
+  story, banner, screen, button), each with `theme: "light" | "dark"` and `backdrop: "solid" | "none"`
+  (`none` draws no ground or frame, always tiles the code; tones come from
+  `materialTones(theme, backdrop)`). The
   list of pictures, the ready texts and the paste-in code live in
   `apps/backoffice/src/lib/materials.ts`. The address takes
-  `?variant=`, `?theme=dark`, `?format=png|svg`, `?download=1`; PNGs are
+  `?variant=`, `?theme=dark`, `?backdrop=none`, `?format=png|svg`, `?download=1`; PNGs are
   rasterized by resvg with the embedded Fraunces and kept in the Cache API
   under a digest of the drawing. Dark is the address `?utgave=mork` on the
-  tab. A story inlines the pictures through `materialPreviews(theme)` in
+  tab, no background `?bakgrunn=uten` (built by `materialsPath`). A story inlines the pictures through `materialPreviews(theme, backdrop)` in
   `storyFixtures.ts` (Storybook serves no app routes). In the dark edition
   the code sits on a white tile; decode every dark raster with `verify-qr`
   after touching a layout (all twelve decoded 2026-12-02, smallest floor

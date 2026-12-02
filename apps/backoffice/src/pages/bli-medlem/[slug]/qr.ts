@@ -1,6 +1,7 @@
 import { getOrganizationBySlug } from "@stottemedlem/db";
 import {
   MATERIAL_SIZES,
+  type MaterialBackdrop,
   type MaterialKind,
   type MaterialTheme,
   materialSvg,
@@ -26,6 +27,8 @@ import { readableJoinUrl, shareableJoinUrl } from "../../../lib/joinLinks";
  *   GET /bli-medlem/[slug]/qr?variant=qr&format=svg  → plain QR code as SVG
  *   ?variant=poster|square|story|banner|screen|button  → the card's siblings
  *   ?theme=dark     the dark edition (everything but the plain code)
+ *   ?backdrop=none  without the picture's own ground, see-through, for laying
+ *                   on something else (everything but the plain code)
  *   ?format=png     a raster instead of the SVG
  *   ?download=1     serve as attachment
  *
@@ -143,6 +146,7 @@ export const GET: APIRoute = async ({ params, url }) => {
   const variant = url.searchParams.get("variant") ?? "card";
   const format = url.searchParams.get("format") ?? (variant === "qr" ? "png" : "svg");
   const theme: MaterialTheme = url.searchParams.get("theme") === "dark" ? "dark" : "light";
+  const backdrop: MaterialBackdrop = url.searchParams.get("backdrop") === "none" ? "none" : "solid";
   const download = url.searchParams.get("download") === "1";
   const joinUrl = shareableJoinUrl(slug);
 
@@ -160,14 +164,15 @@ export const GET: APIRoute = async ({ params, url }) => {
   if (isPicture(variant)) {
     const svg =
       variant === "card"
-        ? qrCardSvg({ joinUrl, organizationName: organization.name, theme })
+        ? qrCardSvg({ joinUrl, organizationName: organization.name, theme, backdrop })
         : materialSvg(variant, {
             joinUrl,
             organizationName: organization.name,
             theme,
+            backdrop,
             displayUrl: readableJoinUrl(slug),
           });
-    const name = `stottemedlem-${FILE_NAMES[variant]}-${slug}${theme === "dark" ? "-mork" : ""}`;
+    const name = `stottemedlem-${FILE_NAMES[variant]}-${slug}${theme === "dark" ? "-mork" : ""}${backdrop === "none" ? "-uten-bakgrunn" : ""}`;
     if (format === "png") {
       // Rasterized from the very drawing the SVG hands out, with the typeface
       // the rasterizer holds, so the two can never disagree.

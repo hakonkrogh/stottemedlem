@@ -8,6 +8,7 @@ import {
   shareableJoinUrl,
   shareableQrCardUrl,
 } from "../../../../lib/joinLinks";
+import { materialsPath } from "../../../../lib/materials";
 import { orgIdentity } from "../../../../lib/orgImages";
 import { requireOrgView } from "../../../../lib/orgView";
 import { orgPath } from "../../../../lib/workos";
@@ -17,10 +18,11 @@ import { orgPath } from "../../../../lib/workos";
 const view = await requireOrgView(Astro.locals.session, Astro.params.slug, Astro.request);
 if (!view) return Astro.redirect("/orgs");
 const { org, warnings } = view;
-// Light or dark is part of the address, so the choice survives a reload and
-// can be sent to somebody else.
+// Light or dark, and with or without a background, are part of the address,
+// so the choice survives a reload and can be sent to somebody else.
 const theme = Astro.url.searchParams.get("utgave") === "mork" ? "dark" : "light";
-const here = `${orgPath(org.slug)}/materiell`;
+const backdrop = Astro.url.searchParams.get("bakgrunn") === "uten" ? "none" : "solid";
+const here = materialsPath(`${orgPath(org.slug)}/materiell`);
 ---
 
 <Shell title={`Materiell · ${org.name}`} frame={false}>
@@ -39,7 +41,9 @@ const here = `${orgPath(org.slug)}/materiell`;
       imageUrl={readableQrCardUrl(org.slug)}
       embedImageUrl={shareableQrCardUrl(org.slug)}
       theme={theme}
-      themeHrefs={{ light: here, dark: `${here}?utgave=mork` }}
+      backdrop={backdrop}
+      themeHrefs={{ light: here("light", backdrop), dark: here("dark", backdrop) }}
+      backdropHrefs={{ solid: here(theme, "solid"), none: here(theme, "none") }}
     />
   </OrgScreen>
 </Shell>

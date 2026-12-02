@@ -12,6 +12,12 @@
  * turned over: the cards' ink as the ground, the page's cream as the words.
  * The CODE is never turned over. A scanner expects dark modules on a light
  * ground, so on a dark picture the code sits on a white tile of its own.
+ *
+ * Each edition can also be drawn WITHOUT its ground: only the words, the code
+ * on its tile and the heart, see-through everywhere else. That is for laying a
+ * picture on something the organization already has (its own website's colour,
+ * a photograph, a slide), where a ground of ours stands as a box that matches
+ * nothing.
  */
 
 import {
@@ -35,9 +41,14 @@ import {
 
 export type MaterialTheme = "light" | "dark";
 
+/** `solid`: the picture brings its own ground. `none`: it is see-through. */
+export type MaterialBackdrop = "solid" | "none";
+
 /** What a picture is painted with. Still no green, in either edition. */
 export interface MaterialTones {
+  /** `"none"` when the picture is drawn without a ground. */
   ground: string;
+  /** The ground's outline. `"none"` when there is no ground to outline. */
   edge: string;
   ink: string;
   deep: string;
@@ -74,6 +85,25 @@ export const MATERIAL_TONES: Record<MaterialTheme, MaterialTones> = {
   },
 };
 
+const NONE = "none";
+
+/**
+ * What a picture is painted with, for an edition and a backdrop.
+ *
+ * Without a ground nobody here knows what the picture will lie on, only that
+ * it is light or dark. So the code always gets its white tile, the outline of
+ * the ground goes with the ground, and the hairline takes the one tone that
+ * shows on both a light and a dark backdrop.
+ */
+export function materialTones(
+  theme: MaterialTheme = "light",
+  backdrop: MaterialBackdrop = "solid",
+): MaterialTones {
+  const tones = MATERIAL_TONES[theme];
+  if (backdrop === "solid") return tones;
+  return { ...tones, ground: NONE, edge: NONE, hairline: FAINT, tile: true };
+}
+
 export type MaterialKind = "poster" | "square" | "story" | "banner" | "screen" | "button";
 
 /** Each picture's canvas. The poster is A4 (210 x 297 mm) at 4 units a millimetre. */
@@ -92,6 +122,8 @@ export interface MaterialOptions {
   /** The organization's public-facing name. */
   organizationName: string;
   theme?: MaterialTheme;
+  /** Leave the ground out, for a picture laid on something else. */
+  backdrop?: MaterialBackdrop;
   /**
    * The join page's address the way a person reads it, for the pictures that
    * are looked at from across a room (the poster and the big screen), where
@@ -195,7 +227,9 @@ function attribution(
  * In the light edition the code fills the square: the ground is already white.
  * In the dark edition a white tile fills it instead and the code sits inside
  * with a quiet zone of its own (over four modules for the join address), which
- * is what a scanner needs to find the code on a dark picture.
+ * is what a scanner needs to find the code on a dark picture. A picture with
+ * no ground gets the tile too, in either edition: what lies behind it is not
+ * ours to know.
  */
 function qrBlock(qr: QrCode, x: number, y: number, size: number, tones: MaterialTones): string {
   const inset = tones.tile ? size * 0.09 : 0;
@@ -259,16 +293,20 @@ function headline(name: string, layout: Headline, tones: MaterialTones): string 
 
 function frame(kind: MaterialKind, label: string, tones: MaterialTones, body: string): string {
   const { width, height } = MATERIAL_SIZES[kind];
+  const ground =
+    tones.ground === NONE
+      ? ""
+      : `<rect width="${width}" height="${height}" fill="${tones.ground}"/>\n  `;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${escapeXml(label)}">
   <title>${escapeXml(label)}</title>
-  <rect width="${width}" height="${height}" fill="${tones.ground}"/>
-  ${body}
+  ${ground}${body}
 </svg>
 `;
 }
 
 /** A hairline round the edge, so a white picture has an edge in a white feed. */
 function border(kind: MaterialKind, tones: MaterialTones): string {
+  if (tones.edge === NONE) return "";
   const { width, height } = MATERIAL_SIZES[kind];
   return `<rect x="1" y="1" width="${width - 2}" height="${height - 2}" fill="none" stroke="${tones.edge}" stroke-width="2"/>`;
 }
@@ -425,9 +463,11 @@ function button(tones: MaterialTones): string {
   const gap = 12;
   const pair = heartSize + gap + TITLE.length * size * LETTER;
   const left = (width - pair) / 2;
+  // Without a ground the pill keeps an outline, or it is no button at all.
+  const outline = tones.edge === NONE ? tones.faint : tones.edge;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${TITLE}">
   <title>${TITLE}</title>
-  <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="${(height - 3) / 2}" fill="${tones.ground}" stroke="${tones.edge}" stroke-width="2"/>
+  <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="${(height - 3) / 2}" fill="${tones.ground}" stroke="${outline}" stroke-width="2"/>
   ${heartPath(left, 15, heartSize, HEART)}
   ${text(left + heartSize + gap, 37, TITLE, size, tones.ink, "start")}
   ${text(width / 2, 63, WORDMARK, 12, tones.faint)}
@@ -437,7 +477,7 @@ function button(tones: MaterialTones): string {
 
 /** One piece of promotional material as a self-contained SVG. */
 export function materialSvg(kind: MaterialKind, options: MaterialOptions): string {
-  const tones = MATERIAL_TONES[options.theme ?? "light"];
+  const tones = materialTones(options.theme, options.backdrop);
   if (kind === "button") return button(tones);
 
   const named: MaterialOptions = { ...options, organizationName: options.organizationName.trim() };

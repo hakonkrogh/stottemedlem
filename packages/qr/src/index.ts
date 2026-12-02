@@ -25,7 +25,7 @@ import {
   qrModulesPath,
   r,
 } from "./brand.js";
-import { MATERIAL_TONES, type MaterialTheme } from "./materials.js";
+import { type MaterialBackdrop, type MaterialTheme, materialTones } from "./materials.js";
 
 /** The brand mark as a shape, for other pictures drawn in the cards' hand. */
 export { HEART, heartPath } from "./brand.js";
@@ -34,10 +34,12 @@ export {
   fitName,
   MATERIAL_SIZES,
   MATERIAL_TONES,
+  type MaterialBackdrop,
   type MaterialKind,
   type MaterialOptions,
   type MaterialTheme,
   materialSvg,
+  materialTones,
 } from "./materials.js";
 
 /** The member's own card — a different owner from the organization's card below. */
@@ -104,6 +106,11 @@ export interface QrCardOptions {
    * code keeps a white tile of its own, because a scanner wants dark on light.
    */
   theme?: MaterialTheme;
+  /**
+   * Leave the card's own ground and outline out, for a card laid on something
+   * the organization already has. The code then always sits on a white tile.
+   */
+  backdrop?: MaterialBackdrop;
 }
 
 /** Card canvas size — consumers can rely on this aspect ratio when embedding. */
@@ -167,7 +174,7 @@ export function qrCardSvg(options: QrCardOptions): string {
   const footer = options.footer ?? "støttemedlem.no";
 
   const dark = options.theme === "dark";
-  const tones = MATERIAL_TONES[dark ? "dark" : "light"];
+  const tones = materialTones(dark ? "dark" : "light", options.backdrop);
   const eyebrow = dark ? tones.deep : EYEBROW;
 
   const qr = qrModulesPath(options.joinUrl, { heart: true });
@@ -175,19 +182,22 @@ export function qrCardSvg(options: QrCardOptions): string {
   // The dark card's code sits on a white tile, drawn a little smaller so the
   // tile leaves it a quiet zone inside the same square.
   const tileSize = 280;
-  const qrSize = dark ? 236 : 264;
+  const qrSize = tones.tile ? 236 : 264;
   const qrX = (QR_CARD_WIDTH - qrSize) / 2;
   const qrY = 128 + (264 - qrSize) / 2;
   const scale = qrSize / moduleCount;
   const center = QR_CARD_WIDTH / 2;
-  const tile = dark
+  const ground =
+    tones.ground === "none"
+      ? ""
+      : `<rect x="8" y="8" width="${QR_CARD_WIDTH - 16}" height="${QR_CARD_HEIGHT - 16}" rx="24" fill="${tones.ground}" stroke="${tones.edge}" stroke-width="2"/>\n  `;
+  const tile = tones.tile
     ? `<rect x="${(QR_CARD_WIDTH - tileSize) / 2}" y="${128 + (264 - tileSize) / 2}" width="${tileSize}" height="${tileSize}" rx="14" fill="${CARD}"/>\n  `
     : "";
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${QR_CARD_WIDTH} ${QR_CARD_HEIGHT}" width="${QR_CARD_WIDTH}" height="${QR_CARD_HEIGHT}" role="img" aria-label="${escapeXml(`${title} i ${name}`)}">
   <title>${escapeXml(`${title} i ${name}`)}</title>
-  <rect x="8" y="8" width="${QR_CARD_WIDTH - 16}" height="${QR_CARD_HEIGHT - 16}" rx="24" fill="${tones.ground}" stroke="${tones.edge}" stroke-width="2"/>
-  <text x="${center}" y="64" text-anchor="middle" font-family="${FONT}" font-size="13" font-weight="${FONT_WEIGHT}" letter-spacing="2.5" fill="${eyebrow}">${escapeXml(title.toUpperCase())}</text>
+  ${ground}<text x="${center}" y="64" text-anchor="middle" font-family="${FONT}" font-size="13" font-weight="${FONT_WEIGHT}" letter-spacing="2.5" fill="${eyebrow}">${escapeXml(title.toUpperCase())}</text>
   <text x="${center}" y="99" text-anchor="middle" font-family="${FONT}" font-size="${nameFontSize(name)}" font-weight="${FONT_WEIGHT}" fill="${tones.ink}">${escapeXml(name)}</text>
   ${tile}<g transform="translate(${qrX} ${qrY}) scale(${scale})">
     <path d="${path}" fill="${INK}"/>

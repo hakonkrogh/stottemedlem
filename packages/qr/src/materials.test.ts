@@ -5,6 +5,7 @@ import {
   fitName,
   MATERIAL_SIZES,
   MATERIAL_TONES,
+  type MaterialBackdrop,
   type MaterialKind,
   type MaterialTheme,
   materialSvg,
@@ -77,6 +78,53 @@ describe("materialSvg", () => {
       expect(svg).toContain(`<path d="M0 0h1v1h-1z`);
       expect(svg).toMatch(new RegExp(`h1v1h-1z" fill="${INK}"/>`));
     }
+  });
+
+  describe("without a backdrop", () => {
+    const bare = (kind: MaterialKind, theme: MaterialTheme) =>
+      materialSvg(kind, { joinUrl: JOIN_URL, organizationName: NAME, theme, backdrop: "none" });
+
+    it("is what you get only when you ask: a picture brings its ground", () => {
+      for (const kind of WITH_CODE) {
+        const { width, height } = MATERIAL_SIZES[kind];
+        for (const theme of THEMES) {
+          const svg = materialSvg(kind, { joinUrl: JOIN_URL, organizationName: NAME, theme });
+          const ground = MATERIAL_TONES[theme].ground;
+          expect(svg).toContain(`<rect width="${width}" height="${height}" fill="${ground}"/>`);
+        }
+      }
+    });
+
+    it("draws no ground and no frame: the only rectangle left is the code's tile", () => {
+      for (const kind of WITH_CODE) {
+        for (const theme of THEMES) {
+          const svg = bare(kind, theme);
+          expect(svg.match(/<rect /g)).toHaveLength(1);
+          expect(svg).toMatch(new RegExp(`rx="[\\d.]+" fill="${CARD}"/>\\s*<g transform`));
+        }
+      }
+    });
+
+    it("keeps the words in the edition's own ink", () => {
+      expect(bare("banner", "light")).toContain(`fill="${MATERIAL_TONES.light.ink}">Bakvendtland`);
+      expect(bare("banner", "dark")).toContain(`fill="${MATERIAL_TONES.dark.ink}">Bakvendtland`);
+    });
+
+    it("keeps the button's outline and drops its fill", () => {
+      for (const theme of THEMES) {
+        expect(bare("button", theme)).toContain(`fill="none" stroke="${FAINT}"`);
+      }
+    });
+
+    it("takes the QR card's ground and outline too", () => {
+      for (const theme of THEMES) {
+        const backdrop: MaterialBackdrop = "none";
+        const svg = qrCardSvg({ joinUrl: JOIN_URL, organizationName: NAME, theme, backdrop });
+        expect(svg.match(/<rect /g)).toHaveLength(1);
+        expect(svg).toContain(`rx="14" fill="${CARD}"`);
+        expect(svg).toContain("støttemedlem.no");
+      }
+    });
   });
 
   it("writes the typed address without its scheme where it is shown", () => {

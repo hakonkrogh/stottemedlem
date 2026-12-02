@@ -86,7 +86,10 @@ one visit and never has to be re-learned.
   the ways of taking it away beside it.
 - **Light or dark is an address, like everything else.** Choosing the dark
   edition on Materiell is a page of its own that can be reloaded and sent to
-  another administrator, not a switch that lives only in the open page.
+  another administrator, not a switch that lives only in the open page. The
+  same holds for choosing the pictures with or without their background. A
+  dark picture without a background is shown on a dark frame there, since
+  its light words would be gone on the page's own colour.
 - **The front page counts the members; it does not list them.** No member is
   named here and no list is repeated: the member list is one click away and
   says everything about a person that the front page could. **How many

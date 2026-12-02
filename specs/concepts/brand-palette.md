@@ -51,6 +51,12 @@ it too, for the reason below.
   the heart is the same red. The member card has no dark edition. **A QR code
   is never turned over**: on a dark picture it keeps a white tile of its own,
   because a phone reads a dark code on a light ground.
+- **A picture may leave its ground out, and then it is only ink.** Both
+  editions of the QR card and the promotional pictures can be had without
+  their ground, to lie on a backdrop the organization chose itself. Nothing
+  of ours is painted behind the words then, so a ground of ours never has to
+  match a colour of theirs. The words keep the edition's own tones, and the
+  code always keeps its white tile.
 - **A card is set in the brand's one typeface, and carries it.** Both cards
   are Fraunces, the same cut the website's headings use, so what a person is
   handed on paper reads as what they saw on the screen. Because a card is
