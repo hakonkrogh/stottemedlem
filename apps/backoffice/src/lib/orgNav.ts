@@ -1,11 +1,11 @@
 import type { OrgWarning } from "./orgWarnings";
 
 // The back office's one navigation model (specs/use-cases/access-the-back-office.md):
-// an organization is four places, and every screen belongs to exactly one of
+// an organization is five places, and every screen belongs to exactly one of
 // them. The tabs are ordinary links to ordinary pages — the tab bar is chrome,
 // not a widget.
 
-export type OrgTabId = "oversikt" | "medlemmer" | "medlemskap" | "innstillinger";
+export type OrgTabId = "oversikt" | "medlemmer" | "medlemskap" | "materiell" | "innstillinger";
 
 export interface OrgTab {
   id: OrgTabId;
@@ -39,6 +39,9 @@ export function orgTabs(orgPath: string, warnings: OrgWarning[] = [], activeMemb
       href: `${orgPath}/medlemskap`,
       warnings: count("medlemskap"),
     },
+    // What the organization prints, posts and pastes to be found: it comes
+    // after the offer it advertises, and before the settings.
+    { id: "materiell", label: "Materiell", href: `${orgPath}/materiell`, warnings: 0 },
     {
       id: "innstillinger",
       label: "Innstillinger",

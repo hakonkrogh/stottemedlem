@@ -1,8 +1,11 @@
 ---
-// The front tab of an organization's back office: how it is doing, the QR
-// code card it shares (shown as the picture it is rather than as an address),
-// plus anything that is not yet in order, each with the one place it is put
-// right (specs/use-cases/set-up-supporting-membership.md).
+// The front tab of an organization's back office: how it is doing, plus
+// anything that is not yet in order, each with the one place it is put right
+// (specs/use-cases/set-up-supporting-membership.md).
+//
+// The QR card is NOT here any more: it has a place of its own, Materiell,
+// together with everything else the organization prints, posts and pastes
+// (specs/use-cases/promote-with-qr-card.md).
 //
 // The public addresses themselves (the join page and the sales terms) are NOT
 // listed here any more: the way to the public page sits in the chrome above
@@ -22,20 +25,14 @@ import Alert from "@stottemedlem/ui/components/Alert.astro";
 import Stack from "@stottemedlem/ui/components/Stack.astro";
 import TextLink from "@stottemedlem/ui/components/TextLink.astro";
 import { type OrgWarning, readyForMembers, setupSteps } from "../lib/orgWarnings";
-import OrgQrCard from "./OrgQrCard.astro";
 import OrgStats from "./OrgStats.astro";
 import OrgWarnings from "./OrgWarnings.astro";
 import SetupGuide from "./SetupGuide.astro";
 
 interface Props {
   orgPath: string;
-  /** The organization's own name, for the QR card's alt text. */
-  orgName: string;
-  qrCardUrl: string;
   /** The organization's public join page, which a ready organization shares. */
   joinUrl: string;
-  /** What the QR card picture loads; see OrgQrCard. Stories pass it inline. */
-  qrCardPreviewSrc?: string;
   warnings?: OrgWarning[];
   /** The organization in numbers. */
   stats: OrganizationStats;
@@ -44,17 +41,7 @@ interface Props {
   /** Set after a price change: who was told, and who the org must tell itself. */
   feeNotice?: { told: number; unreached: number };
 }
-const {
-  orgPath,
-  orgName,
-  qrCardUrl,
-  joinUrl,
-  qrCardPreviewSrc,
-  warnings = [],
-  stats,
-  periodLabel,
-  feeNotice,
-} = Astro.props;
+const { orgPath, joinUrl, warnings = [], stats, periodLabel, feeNotice } = Astro.props;
 
 // A new organization is guided step by step until supporters can join and pay
 // (specs/use-cases/set-up-supporting-membership.md). Then the guide gives way
@@ -88,8 +75,8 @@ const nobodyYet = stats.activeMembers === 0 && stats.lapsedMembers === 0;
         {nobodyYet && (
           <Alert variant="success">
             Alt er klart: støttemedlemmer kan melde seg inn og betale med Vipps. Del{" "}
-            <TextLink href={joinUrl}>innmeldingssiden</TextLink> og QR-kortet under, så er dere i
-            gang.
+            <TextLink href={joinUrl}>innmeldingssiden</TextLink>, og hent QR-kort, plakater og
+            ferdige tekster under <TextLink href={`${orgPath}/materiell`}>Materiell</TextLink>.
           </Alert>
         )}
         <OrgWarnings warnings={warnings} />
@@ -100,6 +87,4 @@ const nobodyYet = stats.activeMembers === 0 && stats.lapsedMembers === 0;
   }
 
   <OrgStats stats={stats} periodLabel={periodLabel} />
-
-  <OrgQrCard cardUrl={qrCardUrl} previewSrc={qrCardPreviewSrc} orgName={orgName} />
 </Stack>

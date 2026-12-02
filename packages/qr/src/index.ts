@@ -15,23 +15,30 @@
 import {
   CARD,
   DEEP,
-  EDGE,
   escapeXml,
-  FAINT,
   FONT,
   FONT_WEIGHT,
-  HAIRLINE,
   HEART,
   heartPath,
   INK,
-  MUTED,
   qrHeartMark,
   qrModulesPath,
   r,
 } from "./brand.js";
+import { MATERIAL_TONES, type MaterialTheme } from "./materials.js";
 
 /** The brand mark as a shape, for other pictures drawn in the cards' hand. */
 export { HEART, heartPath } from "./brand.js";
+/** The card's siblings: poster, feed pictures, banner, big screen, button. */
+export {
+  fitName,
+  MATERIAL_SIZES,
+  MATERIAL_TONES,
+  type MaterialKind,
+  type MaterialOptions,
+  type MaterialTheme,
+  materialSvg,
+} from "./materials.js";
 
 /** The member's own card — a different owner from the organization's card below. */
 export {
@@ -91,6 +98,12 @@ export interface QrCardOptions {
    * not typed, so it is not part of this string.
    */
   footer?: string;
+  /**
+   * The light card is the one that is printed. The dark edition is the same
+   * card turned over (ink ground, cream words) for a dark website or feed; its
+   * code keeps a white tile of its own, because a scanner wants dark on light.
+   */
+  theme?: MaterialTheme;
 }
 
 /** Card canvas size — consumers can rely on this aspect ratio when embedding. */
@@ -123,7 +136,13 @@ function nameFontSize(name: string): number {
  * rather than from a hand-picked x, so a shorter or longer wordmark stays in
  * the middle of a card that gets printed at sizes nobody here chooses.
  */
-function attribution(center: number, baseline: number, label: string, size: number): string {
+function attribution(
+  center: number,
+  baseline: number,
+  label: string,
+  size: number,
+  fill: string,
+): string {
   const heartSize = size + 2;
   const gap = 7;
   // Fraunces averages a little over half the em per character; erring wide
@@ -132,7 +151,7 @@ function attribution(center: number, baseline: number, label: string, size: numb
   const left = center - width / 2;
   return `<g>
     ${heartPath(left, baseline - heartSize + 2, heartSize, HEART)}
-    <text x="${r(left + heartSize + gap)}" y="${baseline}" font-family="${FONT}" font-size="${size}" font-weight="${FONT_WEIGHT}" fill="${FAINT}">${escapeXml(label)}</text>
+    <text x="${r(left + heartSize + gap)}" y="${baseline}" font-family="${FONT}" font-size="${size}" font-weight="${FONT_WEIGHT}" fill="${fill}">${escapeXml(label)}</text>
   </g>`;
 }
 
@@ -147,26 +166,36 @@ export function qrCardSvg(options: QrCardOptions): string {
   const hint = options.hint ?? "Skann med mobilen — betal med Vipps";
   const footer = options.footer ?? "støttemedlem.no";
 
+  const dark = options.theme === "dark";
+  const tones = MATERIAL_TONES[dark ? "dark" : "light"];
+  const eyebrow = dark ? tones.deep : EYEBROW;
+
   const qr = qrModulesPath(options.joinUrl, { heart: true });
   const { path, moduleCount } = qr;
-  const qrSize = 264;
+  // The dark card's code sits on a white tile, drawn a little smaller so the
+  // tile leaves it a quiet zone inside the same square.
+  const tileSize = 280;
+  const qrSize = dark ? 236 : 264;
   const qrX = (QR_CARD_WIDTH - qrSize) / 2;
-  const qrY = 128;
+  const qrY = 128 + (264 - qrSize) / 2;
   const scale = qrSize / moduleCount;
   const center = QR_CARD_WIDTH / 2;
+  const tile = dark
+    ? `<rect x="${(QR_CARD_WIDTH - tileSize) / 2}" y="${128 + (264 - tileSize) / 2}" width="${tileSize}" height="${tileSize}" rx="14" fill="${CARD}"/>\n  `
+    : "";
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${QR_CARD_WIDTH} ${QR_CARD_HEIGHT}" width="${QR_CARD_WIDTH}" height="${QR_CARD_HEIGHT}" role="img" aria-label="${escapeXml(`${title} i ${name}`)}">
   <title>${escapeXml(`${title} i ${name}`)}</title>
-  <rect x="8" y="8" width="${QR_CARD_WIDTH - 16}" height="${QR_CARD_HEIGHT - 16}" rx="24" fill="${CARD}" stroke="${EDGE}" stroke-width="2"/>
-  <text x="${center}" y="64" text-anchor="middle" font-family="${FONT}" font-size="13" font-weight="${FONT_WEIGHT}" letter-spacing="2.5" fill="${EYEBROW}">${escapeXml(title.toUpperCase())}</text>
-  <text x="${center}" y="99" text-anchor="middle" font-family="${FONT}" font-size="${nameFontSize(name)}" font-weight="${FONT_WEIGHT}" fill="${INK}">${escapeXml(name)}</text>
-  <g transform="translate(${qrX} ${qrY}) scale(${scale})">
+  <rect x="8" y="8" width="${QR_CARD_WIDTH - 16}" height="${QR_CARD_HEIGHT - 16}" rx="24" fill="${tones.ground}" stroke="${tones.edge}" stroke-width="2"/>
+  <text x="${center}" y="64" text-anchor="middle" font-family="${FONT}" font-size="13" font-weight="${FONT_WEIGHT}" letter-spacing="2.5" fill="${eyebrow}">${escapeXml(title.toUpperCase())}</text>
+  <text x="${center}" y="99" text-anchor="middle" font-family="${FONT}" font-size="${nameFontSize(name)}" font-weight="${FONT_WEIGHT}" fill="${tones.ink}">${escapeXml(name)}</text>
+  ${tile}<g transform="translate(${qrX} ${qrY}) scale(${scale})">
     <path d="${path}" fill="${INK}"/>
     ${qrHeartMark(qr)}
   </g>
-  <text x="${center}" y="434" text-anchor="middle" font-family="${FONT}" font-size="15" font-weight="${FONT_WEIGHT}" fill="${MUTED}">${escapeXml(hint)}</text>
-  <line x1="48" y1="458" x2="${QR_CARD_WIDTH - 48}" y2="458" stroke="${HAIRLINE}" stroke-width="2"/>
-  ${attribution(center, 489, footer, 13)}
+  <text x="${center}" y="434" text-anchor="middle" font-family="${FONT}" font-size="15" font-weight="${FONT_WEIGHT}" fill="${tones.muted}">${escapeXml(hint)}</text>
+  <line x1="48" y1="458" x2="${QR_CARD_WIDTH - 48}" y2="458" stroke="${tones.hairline}" stroke-width="2"/>
+  ${attribution(center, 489, footer, 13, tones.faint)}
 </svg>
 `;
 }

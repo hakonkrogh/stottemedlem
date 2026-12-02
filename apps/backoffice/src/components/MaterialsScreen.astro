@@ -1,0 +1,333 @@
+---
+// The Materiell tab: everything an organization uses to tell people it has
+// supporting members (specs/use-cases/promote-with-qr-card.md).
+//
+// Three kinds of thing, in the order they are reached for: pictures to
+// download (the QR card and its siblings), words to copy, and code to paste
+// into the organization's own website.
+//
+// Every picture is SHOWN, not described: it is printed, posted and projected,
+// and a name alone says nothing about what will come out. What is shown is the
+// very image the public address serves, so the preview, the download and an
+// embed can never drift apart.
+//
+// Light and dark are two addresses of this one screen, not a switch that only
+// lives in the page: the choice can be linked to and reloaded like every other
+// place in the back office (specs/concepts/back-office.md).
+import type { MaterialTheme } from "@stottemedlem/qr";
+import Button from "@stottemedlem/ui/components/Button.astro";
+import Heading from "@stottemedlem/ui/components/Heading.astro";
+import Stack from "@stottemedlem/ui/components/Stack.astro";
+import Text from "@stottemedlem/ui/components/Text.astro";
+import {
+  embedSnippets,
+  PICTURES,
+  type PictureKind,
+  type PromoText,
+  pictureUrl,
+  promoTexts,
+} from "../lib/materials";
+
+interface Props {
+  orgName: string;
+  /** The join page's address the way a person reads it (with the ø). */
+  joinUrl: string;
+  /** The same address in the form a machine reads, for pasted code. */
+  embedJoinUrl: string;
+  /** The organization's picture address: what is shown and downloaded. */
+  imageUrl: string;
+  /** The same address in the form a machine reads, for pasted code. */
+  embedImageUrl: string;
+  theme: MaterialTheme;
+  /** This screen's own address in each edition. */
+  themeHrefs: Record<MaterialTheme, string>;
+  /**
+   * What each preview loads instead of its address. A story has no server
+   * behind it and passes the pictures inline.
+   */
+  previews?: Partial<Record<PictureKind, string>>;
+}
+const {
+  orgName,
+  joinUrl,
+  embedJoinUrl,
+  imageUrl,
+  embedImageUrl,
+  theme,
+  themeHrefs,
+  previews = {},
+} = Astro.props;
+
+const pictures = PICTURES.map((picture) => {
+  const edition = picture.themed ? theme : "light";
+  return {
+    ...picture,
+    src: previews[picture.kind] ?? pictureUrl(imageUrl, picture.kind, edition),
+    png: pictureUrl(imageUrl, picture.kind, edition, { format: "png", download: true }),
+    svg: pictureUrl(imageUrl, picture.kind, edition, { format: "svg", download: true }),
+  };
+});
+const texts = promoTexts(orgName, joinUrl);
+const snippets = embedSnippets(orgName, embedJoinUrl, embedImageUrl, theme);
+const editions: Array<{ id: MaterialTheme; label: string }> = [
+  { id: "light", label: "Lys" },
+  { id: "dark", label: "Mørk" },
+];
+---
+
+<Stack gap="lg">
+  <Stack gap="sm">
+    <Heading level={2}>Materiell</Heading>
+    <Text variant="small">
+      Alt dere trenger for å fortelle at dere har støttemedlemmer: bilder til å henge opp og dele,
+      ferdige tekster, og en knapp til nettsiden. Alt fører rett til innmeldingen deres.
+    </Text>
+  </Stack>
+
+  <Stack gap="md">
+    <div class="materials__head">
+      <Heading level={3}>Bilder</Heading>
+      <nav class="materials__editions" aria-label="Utgave">
+        {
+          editions.map((edition) => (
+            <a
+              class="materials__edition"
+              href={themeHrefs[edition.id]}
+              aria-current={edition.id === theme ? "true" : undefined}
+            >
+              {edition.label}
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+    <Text variant="small">
+      PNG passer nesten overalt. SVG er for trykkeriet, og for dere som vil ha helt skarp utskrift i
+      alle størrelser.
+    </Text>
+
+    <ul class="materials__grid">
+      {
+        pictures.map((picture) => (
+          <li class="materials__item">
+            <div class="materials__preview">
+              <img
+                class="materials__image"
+                src={picture.src}
+                alt={`${picture.name} for ${orgName}`}
+                width={picture.width}
+                height={picture.height}
+                loading="lazy"
+              />
+            </div>
+            <div class="materials__about">
+              <span class="materials__name">{picture.name}</span>
+              <span class="materials__use">{picture.use}</span>
+            </div>
+            <div class="materials__actions">
+              <Button variant="secondary" href={picture.png}>
+                Last ned PNG
+              </Button>
+              <Button variant="secondary" href={picture.svg}>
+                SVG
+              </Button>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </Stack>
+
+  <Stack gap="md">
+    <Stack gap="sm">
+      <Heading level={3}>Tekster</Heading>
+      <Text variant="small">Ferdige til å lime inn. Skriv dem gjerne om til deres egen stemme.</Text>
+    </Stack>
+    <ul class="materials__texts">
+      {
+        texts.map((entry: PromoText) => (
+          <li class="materials__text" data-copy-block>
+            <div class="materials__about">
+              <span class="materials__name">{entry.name}</span>
+              <span class="materials__use">{entry.use}</span>
+            </div>
+            <pre class="materials__words" data-copy-text>{entry.text}</pre>
+            <span class="materials__copy" data-copy>
+              <Button variant="secondary" type="button">Kopier</Button>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </Stack>
+
+  <Stack gap="md">
+    <Stack gap="sm">
+      <Heading level={3}>Til nettsiden</Heading>
+      <Text variant="small">
+        Lim koden inn der dere vil ha den på nettsiden deres. Den følger utgaven dere har valgt
+        over, lys eller mørk.
+      </Text>
+    </Stack>
+    <ul class="materials__texts">
+      {
+        snippets.map((entry: PromoText) => (
+          <li class="materials__text" data-copy-block>
+            <div class="materials__about">
+              <span class="materials__name">{entry.name}</span>
+              <span class="materials__use">{entry.use}</span>
+            </div>
+            <pre class="materials__words materials__words--code" data-copy-text>{entry.text}</pre>
+            <span class="materials__copy" data-copy>
+              <Button variant="secondary" type="button">Kopier kode</Button>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </Stack>
+</Stack>
+
+<script>
+  // Copying is answered in the button itself, at once
+  // (specs/concepts/answering-an-action.md). Without a script, or without a
+  // clipboard, the words are still on the page to be selected by hand.
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const trigger = target.closest("[data-copy]");
+    if (!trigger) return;
+    const words = trigger.closest("[data-copy-block]")?.querySelector("[data-copy-text]");
+    const button = trigger.querySelector("button");
+    if (!words || !button || !navigator.clipboard) return;
+    const label = button.dataset.label ?? button.textContent ?? "";
+    button.dataset.label = label;
+    navigator.clipboard.writeText(words.textContent ?? "").then(
+      () => {
+        button.textContent = "Kopiert";
+        setTimeout(() => {
+          button.textContent = label;
+        }, 2500);
+      },
+      () => {
+        button.textContent = "Fikk ikke kopiert. Marker teksten selv.";
+      },
+    );
+  });
+</script>
+
+<style>
+  .materials__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sm-space-sm);
+  }
+  /* Two ordinary links drawn as one control: the edition is an address. */
+  .materials__editions {
+    display: inline-flex;
+    padding: 0.15rem;
+    background: var(--sm-bg);
+    border: 1px solid var(--sm-border);
+    border-radius: 999px;
+  }
+  .materials__edition {
+    padding: 0.3rem 0.9rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--sm-muted);
+    text-decoration: none;
+    border-radius: 999px;
+  }
+  .materials__edition:hover {
+    color: var(--sm-ink);
+  }
+  .materials__edition:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--sm-focus-ring);
+  }
+  .materials__edition[aria-current="true"] {
+    color: var(--sm-ink);
+    background: var(--sm-surface);
+    box-shadow: 0 1px 2px rgba(80, 60, 30, 0.12);
+  }
+  .materials__grid,
+  .materials__texts {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: var(--sm-space-md);
+  }
+  .materials__grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  }
+  .materials__item {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: var(--sm-space-sm);
+    min-width: 0;
+  }
+  /* Every picture lies on the page's own ground, in a frame of one height, so
+   * a tall story and a wide banner line up, and both a white and a dark
+   * picture keep an edge. */
+  .materials__preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 15rem;
+    padding: var(--sm-space-sm);
+    background: var(--sm-bg);
+    border: 1px solid var(--sm-border);
+    border-radius: var(--sm-radius-md);
+  }
+  .materials__image {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    box-shadow: 0 1px 3px rgba(80, 60, 30, 0.18);
+  }
+  .materials__about {
+    display: grid;
+    gap: 0.15rem;
+    align-content: start;
+  }
+  .materials__name {
+    font-weight: 600;
+  }
+  .materials__use {
+    font-size: 0.85rem;
+    color: var(--sm-muted);
+  }
+  .materials__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .materials__text {
+    display: grid;
+    gap: var(--sm-space-sm);
+    justify-items: start;
+    min-width: 0;
+  }
+  .materials__words {
+    width: 100%;
+    margin: 0;
+    padding: var(--sm-space-sm) var(--sm-space-md);
+    font: inherit;
+    font-size: 0.95rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: var(--sm-bg);
+    border: 1px solid var(--sm-border);
+    border-radius: var(--sm-radius-md);
+    box-sizing: border-box;
+  }
+  .materials__words--code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.8rem;
+  }
+</style>

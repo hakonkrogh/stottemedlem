@@ -14,8 +14,6 @@ import {
   ORG_PATH,
   ORG_STATS,
   PERIOD_LABEL,
-  QR_CARD_PREVIEW_SRC,
-  QR_CARD_URL,
   storyIdentity,
 } from "./storyFixtures";
 
@@ -37,10 +35,7 @@ const overview = (
       component: OrgOverviewScreen,
       props: {
         orgPath: ORG_PATH,
-        orgName: ORG.name,
-        qrCardUrl: QR_CARD_URL,
         joinUrl: JOIN_URL,
-        qrCardPreviewSrc: QR_CARD_PREVIEW_SRC,
         stats: ORG_STATS,
         periodLabel: PERIOD_LABEL,
         ...props,
@@ -49,7 +44,7 @@ const overview = (
   },
 });
 
-/** An organization in order: nothing to fix, its figures and its QR card. */
+/** An organization in order: nothing to fix, and its figures. */
 export const Default = { args: overview() };
 
 /** Everything a half-finished organization still owes, as the setup guide:
