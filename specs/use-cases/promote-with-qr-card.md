@@ -115,6 +115,12 @@ poster or browsing the organization's own site can then join in seconds.
    backdrop and the dark one for a dark backdrop. Without a background the
    code keeps a white tile in both editions, because nobody here knows what
    it will lie on, and the frame round a picture goes with its background.
+   **Every word is then black on the light edition and white on the dark
+   one**, the small print included. The softer browns and the cream are
+   chosen against a background of ours; on a colour or a photograph of
+   somebody else's they are the first words to wash out, and a warm tone
+   there is a tint that matches nothing. Size still tells the organization's
+   name from the small print.
    With a background is the usual choice, and the right one for print and for
    a feed, which shows a see-through picture on a colour of its own choosing.
    It is chosen once for the whole screen, like the edition.
@@ -148,6 +154,9 @@ poster or browsing the organization's own site can then join in seconds.
       the light one with its background only.
 - [ ] A picture without a background has nothing of ours behind its words: on
       the organization's own dark or coloured page no box shows round it.
+- [ ] On a picture without a background every word is black (light edition)
+      or white (dark edition). No word is set in a shade in between. A picture
+      with its background keeps its softer tones for the small print.
 - [ ] The code on every picture, in both editions, with and without a
       background, scans. This is measured on
       the rasterized picture, not judged by eye.

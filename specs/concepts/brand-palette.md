@@ -55,8 +55,10 @@ it too, for the reason below.
   editions of the QR card and the promotional pictures can be had without
   their ground, to lie on a backdrop the organization chose itself. Nothing
   of ours is painted behind the words then, so a ground of ours never has to
-  match a colour of theirs. The words keep the edition's own tones, and the
-  code always keeps its white tile.
+  match a colour of theirs. The words are then black (the ink) on the light
+  edition and white on the dark one, with no softer tone in between: those
+  tones are chosen against a ground of ours and do not hold on somebody
+  else's. The code always keeps its white tile.
 - **A card is set in the brand's one typeface, and carries it.** Both cards
   are Fraunces, the same cut the website's headings use, so what a person is
   handed on paper reads as what they saw on the screen. Because a card is
