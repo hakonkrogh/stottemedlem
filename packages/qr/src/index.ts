@@ -175,7 +175,7 @@ export function qrCardSvg(options: QrCardOptions): string {
 
   const dark = options.theme === "dark";
   const tones = materialTones(dark ? "dark" : "light", options.backdrop);
-  const eyebrow = dark ? tones.deep : EYEBROW;
+  const eyebrow = dark || options.backdrop === "none" ? tones.deep : EYEBROW;
 
   const qr = qrModulesPath(options.joinUrl, { heart: true });
   const { path, moduleCount } = qr;

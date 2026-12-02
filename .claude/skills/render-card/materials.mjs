@@ -11,6 +11,12 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
+// The only argument is a folder. A flag (`--help`) was once taken for one and
+// left a folder named "--help" in the repo, so say how to call it instead.
+if (process.argv[2]?.startsWith("-")) {
+  console.error("usage: node .claude/skills/render-card/materials.mjs [outDir]");
+  process.exit(2);
+}
 const out = resolve(process.argv[2] ?? `${root}/.card-preview/materials`);
 mkdirSync(out, { recursive: true });
 const qr = await import(`${root}/packages/qr/dist/index.js`);

@@ -1620,6 +1620,15 @@ also documents the variants and why the rule exists.
   commits that are already merged and makes a one-commit branch look like ten.
   Scope a branch/PR against `origin/main` (`git log --oneline origin/main..HEAD`)
   before writing the PR body.
+- **A reused worktree's CODE can be behind `origin/main` too, and then the
+  owner's words name a thing you cannot find.** On 2026-12-02 the owner said
+  "when there's no background" about the promotional pictures. The see-through
+  edition had merged to `main` twenty minutes earlier (PR #160) and this tree
+  did not have it, so grep found no such option, the phrase was read loosely,
+  and the rule was built for EVERY picture, then redone. Before the first edit
+  of a task: `git fetch && git log --oneline HEAD..origin/main`, and rebase if
+  it lists anything. When a request names a feature the code does not have,
+  that list is the first place to look, before guessing what was meant.
 - **Stacked PRs strand silently** (this cost the project PR #28, recovered as
   #29 on 2026-08-25). If PR B is based on branch A and A is merged to `main`
   *without deleting A*, B still targets the now-stale A: merging B lands it on

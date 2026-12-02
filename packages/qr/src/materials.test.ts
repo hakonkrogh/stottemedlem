@@ -105,9 +105,27 @@ describe("materialSvg", () => {
       }
     });
 
-    it("keeps the words in the edition's own ink", () => {
-      expect(bare("banner", "light")).toContain(`fill="${MATERIAL_TONES.light.ink}">Bakvendtland`);
-      expect(bare("banner", "dark")).toContain(`fill="${MATERIAL_TONES.dark.ink}">Bakvendtland`);
+    it("sets every word in black on the light edition and in white on the dark", () => {
+      const fills = (svg: string) =>
+        [...svg.matchAll(/<text[^>]*fill="([^"]*)"/g)].map((match) => match[1]);
+      for (const theme of THEMES) {
+        const word = theme === "dark" ? CARD : INK;
+        const backdrop: MaterialBackdrop = "none";
+        const pictures = [
+          ...KINDS.map((kind) => bare(kind, theme)),
+          qrCardSvg({ joinUrl: JOIN_URL, organizationName: NAME, theme, backdrop }),
+        ];
+        for (const svg of pictures) {
+          expect(fills(svg).length).toBeGreaterThan(0);
+          for (const fill of fills(svg)) expect(fill).toEqual(word);
+        }
+      }
+    });
+
+    it("leaves the softer tones on a picture that brings its ground", () => {
+      const svg = materialSvg("banner", { joinUrl: JOIN_URL, organizationName: NAME });
+      expect(svg).toContain(`fill="${MATERIAL_TONES.light.muted}"`);
+      expect(svg).toContain(`fill="${MATERIAL_TONES.light.faint}"`);
     });
 
     it("keeps the button's outline and drops its fill", () => {
