@@ -5,7 +5,12 @@
 // renders is mapped to the story that shows where it leads, so the whole tabbed
 // back office can be clicked through in Storybook without running the app.
 import { CANONICAL_ORIGIN, CANONICAL_ORIGIN_DISPLAY, DPA_VERSION } from "@stottemedlem/core";
-import type { MembershipTier, Organization, OrganizationStats } from "@stottemedlem/db";
+import type {
+  MembershipTier,
+  Organization,
+  OrganizationStats,
+  SupportTrendMonth,
+} from "@stottemedlem/db";
 import {
   type MaterialBackdrop,
   type MaterialKind,
@@ -200,6 +205,47 @@ export const ORG_STATS: OrganizationStats = {
   paidAllTimeNok: 5200,
 };
 
+/**
+ * Twelve months of an organization finding its feet: a spring of joins, one
+ * leaving in the summer, a few more after the autumn concert. Ends on
+ * ORG_STATS.annualSupportNok, as the real trend always does.
+ */
+export const SUPPORT_TREND: SupportTrendMonth[] = [
+  { month: "2026-01", annualSupportNok: 300, joined: 1, stopped: 0 },
+  { month: "2026-02", annualSupportNok: 300, joined: 0, stopped: 0 },
+  { month: "2026-03", annualSupportNok: 800, joined: 1, stopped: 0 },
+  { month: "2026-04", annualSupportNok: 1100, joined: 1, stopped: 0 },
+  { month: "2026-05", annualSupportNok: 1100, joined: 0, stopped: 0 },
+  { month: "2026-06", annualSupportNok: 1400, joined: 1, stopped: 0 },
+  { month: "2026-07", annualSupportNok: 900, joined: 0, stopped: 1 },
+  { month: "2026-08", annualSupportNok: 900, joined: 0, stopped: 0 },
+  { month: "2026-09", annualSupportNok: 1200, joined: 1, stopped: 0 },
+  { month: "2026-10", annualSupportNok: 1600, joined: 2, stopped: 1 },
+  { month: "2026-11", annualSupportNok: 1600, joined: 0, stopped: 0 },
+  { month: "2026-12", annualSupportNok: 1900, joined: 1, stopped: 0 },
+];
+
+/**
+ * Everything since a first supporter in March 2024: almost three years, which
+ * is more months than can each be named. Ends on the same figure.
+ */
+export const SUPPORT_TREND_ALL_TIME: SupportTrendMonth[] = [
+  ...[
+    300, 300, 300, 600, 600, 600, 600, 600, 900, 900, 900, 900, 600, 600, 600, 900, 1200, 1200,
+    1200, 1200, 1200, 1200, 800, 800,
+  ].map((annualSupportNok, i, all) => {
+    const index = 2024 * 12 + 2 + i;
+    const previous = all[i - 1] ?? 0;
+    return {
+      month: `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, "0")}`,
+      annualSupportNok,
+      joined: annualSupportNok > previous ? 1 : 0,
+      stopped: annualSupportNok < previous ? 1 : 0,
+    };
+  }),
+  ...SUPPORT_TREND.slice(2),
+];
+
 /** Supporters current this period, the pill the member tab carries. */
 export const ACTIVE_MEMBERS = ORG_STATS.activeMembers;
 
@@ -311,6 +357,8 @@ export const PAYMENT_EVENT_WARNING: OrgWarning[] = orgWarnings({
  */
 const STORY_ROUTES: Record<string, string> = {
   [ORG_PATH]: "backoffice-oversikt--default",
+  [`${ORG_PATH}#utvikling`]: "backoffice-oversikt--default",
+  [`${ORG_PATH}?utvikling=alt#utvikling`]: "backoffice-oversikt--all-time",
   [`${ORG_PATH}/innstillinger`]: "backoffice-innstillinger--default",
   [`${ORG_PATH}/innstillinger?rediger=1`]: "backoffice-innstillinger--editing",
   [`${ORG_PATH}/administratorer`]: "backoffice-administratorer--default",

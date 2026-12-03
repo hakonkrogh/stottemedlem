@@ -1,6 +1,11 @@
 ---
 import { periodLabel } from "@stottemedlem/core";
-import { ensureOrganization, getOrganizationBySlug } from "@stottemedlem/db";
+import {
+  ensureOrganization,
+  getOrganizationBySlug,
+  organizationSupportTrend,
+  type SupportTrendRange,
+} from "@stottemedlem/db";
 import OrgOverviewScreen from "../../../components/OrgOverviewScreen.astro";
 import OrgScreen from "../../../components/OrgScreen.astro";
 import Shell from "../../../layouts/Shell.astro";
@@ -71,7 +76,15 @@ if (session.organizationId !== membership.organizationId) {
 
 const displayName =
   [session.firstName, session.lastName].filter(Boolean).join(" ") || session.email;
-const view = await orgView(org, Astro.request);
+// How far back the trend looks: this year unless the reader picked everything
+// (specs/concepts/organization-figures.md). Anything else in the parameter is
+// the default, not an error.
+const trendRange: SupportTrendRange =
+  Astro.url.searchParams.get("utvikling") === "alt" ? "all" : "year";
+const [view, trend] = await Promise.all([
+  orgView(org, Astro.request),
+  organizationSupportTrend(db, org.id, trendRange),
+]);
 
 // Set by the membership form after a price change: how many members were told,
 // and how many still have to be told by the organization itself
@@ -99,6 +112,8 @@ const feeNotice = Astro.url.searchParams.has("varslet") ? { told, unreached } : 
       warnings={view.warnings}
       stats={view.stats}
       periodLabel={periodLabel(periods.periodFor().year)}
+      trend={trend}
+      trendRange={trendRange}
       feeNotice={feeNotice}
     />
   </OrgScreen>

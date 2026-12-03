@@ -54,7 +54,8 @@ one visit and never has to be re-learned.
   thing an administrator sees is the
   [organization's figures](organization-figures.md): what a year of support is
   worth, how many people stand behind it, and what this period has added and
-  taken away. That is the question they came back with, and it is not one any
+  taken away, followed by how yearly support has moved month by month. That
+  is the question they came back with, and it is not one any
   other place answers. **The one exception is an organization that cannot take
   payments yet**: its front page opens with the setup guide instead of the
   plain warnings

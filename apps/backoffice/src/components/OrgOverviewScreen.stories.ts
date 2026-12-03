@@ -14,6 +14,8 @@ import {
   ORG_PATH,
   ORG_STATS,
   PERIOD_LABEL,
+  SUPPORT_TREND,
+  SUPPORT_TREND_ALL_TIME,
   storyIdentity,
 } from "./storyFixtures";
 
@@ -38,13 +40,14 @@ const overview = (
         joinUrl: JOIN_URL,
         stats: ORG_STATS,
         periodLabel: PERIOD_LABEL,
+        trend: SUPPORT_TREND,
         ...props,
       },
     },
   },
 });
 
-/** An organization in order: nothing to fix, and its figures. */
+/** An organization in order: nothing to fix, its figures, and this year so far. */
 export const Default = { args: overview() };
 
 /** Everything a half-finished organization still owes, as the setup guide:
@@ -53,7 +56,7 @@ export const Default = { args: overview() };
  *  no logo or banner either: the chrome then shows its name alone. */
 export const NeedsSetup = {
   args: {
-    ...overview({ warnings: ALL_WARNINGS, stats: NO_STATS }, ALL_WARNINGS, 0),
+    ...overview({ warnings: ALL_WARNINGS, stats: NO_STATS, trend: [] }, ALL_WARNINGS, 0),
     identity: storyIdentity(ORG),
   },
 };
@@ -62,7 +65,7 @@ export const NeedsSetup = {
  *  create form, so the guide opens two steps in with Vipps as what is next. */
 export const JustSignedUp = {
   args: {
-    ...overview({ warnings: NEW_ORG_WARNINGS, stats: NO_STATS }, NEW_ORG_WARNINGS, 0),
+    ...overview({ warnings: NEW_ORG_WARNINGS, stats: NO_STATS, trend: [] }, NEW_ORG_WARNINGS, 0),
     identity: storyIdentity(ORG),
   },
 };
@@ -70,7 +73,31 @@ export const JustSignedUp = {
 /** Set up and waiting for its first supporter: every figure is a nothing, and
  *  one line says it is ready and where to start sharing. */
 export const NobodyHasJoinedYet = {
-  args: overview({ stats: NO_STATS }, [], 0),
+  args: overview({ stats: NO_STATS, trend: [] }, [], 0),
+};
+
+/** Everything since the first supporter: a dashed line marks each 1 January
+ *  with its year, too many months to name each, and the line goes without dots. */
+export const AllTime = {
+  args: overview({ trend: SUPPORT_TREND_ALL_TIME, trendRange: "all" }),
+};
+
+/** In its first month: one point, today, and the one supporter who made it. */
+export const FirstMonth = {
+  args: overview(
+    {
+      stats: {
+        ...NO_STATS,
+        annualSupportNok: 300,
+        activeMembers: 1,
+        renewingMembers: 1,
+        newMembers: 1,
+      },
+      trend: [{ month: "2026-12", annualSupportNok: 300, joined: 1, stopped: 0 }],
+    },
+    [],
+    1,
+  ),
 };
 
 /** Straight after a price change: who was told, and who the org must tell. */

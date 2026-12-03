@@ -24,6 +24,8 @@ import {
   type StatsAgreementRow,
   type StatsPeriodRow,
   summarizeOrganization,
+  supportTrend,
+  type TrendAgreementRow,
 } from "./index.js";
 import type { Organization, SupportingMember } from "./schema.js";
 
@@ -774,5 +776,110 @@ describe("memberCardsForPeriod", () => {
 
   it("yields nothing for a period nobody paid for", () => {
     expect(memberCardsForPeriod([kari], paid("kari", 2026), 2027)).toEqual([]);
+  });
+});
+
+describe("supportTrend", () => {
+  const row = (
+    agreementId: string,
+    memberId: string | null,
+    annualFeeNok: number,
+    activatedAt: string | null,
+    extra: Partial<TrendAgreementRow> = {},
+  ): TrendAgreementRow => ({
+    agreementId,
+    memberId,
+    status: "ACTIVE",
+    annualFeeNok,
+    createdAt: activatedAt ? activatedAt.replace("T", " ").slice(0, 19) : "2026-01-01 00:00:00",
+    activatedAt,
+    stoppedAt: null,
+    ...extra,
+  });
+
+  it("draws nothing before anybody has joined", () => {
+    expect(supportTrend([], "2026-12-03T10:00:00.000Z")).toEqual([]);
+  });
+
+  it("starts at the first arrangement, and the last point is today", () => {
+    const trend = supportTrend(
+      [
+        row("a", "m1", 300, "2026-10-05T10:00:00.000Z"),
+        row("b", "m2", 500, "2026-12-02T10:00:00.000Z"),
+      ],
+      "2026-12-03T10:00:00.000Z",
+    );
+    expect(trend).toEqual([
+      { month: "2026-10", annualSupportNok: 300, joined: 1, stopped: 0 },
+      { month: "2026-11", annualSupportNok: 300, joined: 0, stopped: 0 },
+      { month: "2026-12", annualSupportNok: 800, joined: 1, stopped: 0 },
+    ]);
+  });
+
+  it("starts this year in January by default", () => {
+    const trend = supportTrend(
+      [row("a", "m1", 300, "2024-06-01T10:00:00.000Z")],
+      "2026-02-10T10:00:00.000Z",
+    );
+    expect(trend.map((month) => month.month)).toEqual(["2026-01", "2026-02"]);
+    // Running before the year opened is not a join inside it.
+    expect(trend.every((month) => month.joined === 0)).toBe(true);
+  });
+
+  it("goes back to the first arrangement for all time", () => {
+    const trend = supportTrend(
+      [row("a", "m1", 300, "2024-11-01T10:00:00.000Z")],
+      "2025-02-10T10:00:00.000Z",
+      "all",
+    );
+    expect(trend.map((month) => month.month)).toEqual(["2024-11", "2024-12", "2025-01", "2025-02"]);
+    expect(trend[0]?.joined).toBe(1);
+  });
+
+  it("takes an ended arrangement out from the month it ended", () => {
+    const trend = supportTrend(
+      [
+        row("a", "m1", 300, "2026-01-05T10:00:00.000Z", {
+          status: "STOPPED",
+          stoppedAt: "2026-02-20T10:00:00.000Z",
+        }),
+      ],
+      "2026-03-03T10:00:00.000Z",
+    );
+    expect(trend).toEqual([
+      { month: "2026-01", annualSupportNok: 300, joined: 1, stopped: 0 },
+      { month: "2026-02", annualSupportNok: 0, joined: 0, stopped: 1 },
+      { month: "2026-03", annualSupportNok: 0, joined: 0, stopped: 0 },
+    ]);
+  });
+
+  it("counts a rejoin as the same person, neither stopping nor joining", () => {
+    const trend = supportTrend(
+      [
+        row("a", "m1", 300, "2026-01-05T10:00:00.000Z", {
+          status: "STOPPED",
+          stoppedAt: "2026-02-10T10:00:00.000Z",
+        }),
+        row("b", "m1", 500, "2026-02-10T10:00:00.000Z"),
+      ],
+      "2026-02-20T10:00:00.000Z",
+    );
+    expect(trend.at(-1)).toEqual({
+      month: "2026-02",
+      annualSupportNok: 500,
+      joined: 0,
+      stopped: 0,
+    });
+  });
+
+  it("leaves out arrangements that never started", () => {
+    const trend = supportTrend(
+      [
+        row("a", "m1", 300, "2026-01-05T10:00:00.000Z"),
+        row("b", null, 900, null, { status: "PENDING" }),
+      ],
+      "2026-01-20T10:00:00.000Z",
+    );
+    expect(trend).toEqual([{ month: "2026-01", annualSupportNok: 300, joined: 1, stopped: 0 }]);
   });
 });

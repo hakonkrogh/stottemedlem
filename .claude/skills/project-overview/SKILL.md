@@ -370,6 +370,13 @@ also documents the variants and why the rule exists.
   anything `new URL` chokes on. Reuse it for any future address a person
   types; the value is stored normalized, so pages link it straight.
 - `packages/db/` — `@stottemedlem/db` (added 2026-07-28, scaffolding step 4):
+  **Timestamps come in two spellings, so never compare them raw** (hit
+  2026-12-03, the yearly-support trend): columns defaulted by SQL
+  (`created_at`) read `2026-03-01 12:00:00`, while ones written from code
+  (`membership_agreements.activated_at`, `stopped_at`) are
+  `new Date().toISOString()`, `2026-03-01T12:00:00.000Z`. As strings, a space
+  sorts before `T`, so a same-day comparison across the two is wrong. Normalize
+  first (`value.replace("T", " ").slice(0, 19)`, as `supportTrend` does).
   Drizzle schema + query helpers over the backoffice `DB` (D1) binding.
   `organizations` table = system of record for the **persisted, never-changing
   org slug** + public profile (orgnr, contact email, the optional own
