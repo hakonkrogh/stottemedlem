@@ -64,6 +64,15 @@ const {
 // the first supporter arrives.
 const ready = readyForMembers(warnings);
 const nobodyYet = stats.activeMembers === 0 && stats.lapsedMembers === 0;
+
+// The trend has nothing to say about a handful of people: a line through one
+// or two joins is noise, and a place that promises a chart later is clutter.
+// It appears once more than this many have ever supported the organization,
+// counted current and lapsed together, so an organization that shrinks keeps
+// its history in view (specs/concepts/organization-figures.md).
+const TREND_AFTER_MEMBERS = 5;
+const showTrend =
+  stats.activeMembers + stats.lapsedMembers > TREND_AFTER_MEMBERS && trend.length > 0;
 ---
 
 <Stack gap="lg">
@@ -102,5 +111,5 @@ const nobodyYet = stats.activeMembers === 0 && stats.lapsedMembers === 0;
   }
 
   <OrgStats stats={stats} periodLabel={periodLabel} />
-  <SupportTrend trend={trend} range={trendRange} orgPath={orgPath} />
+  {showTrend && <SupportTrend trend={trend} range={trendRange} orgPath={orgPath} />}
 </Stack>

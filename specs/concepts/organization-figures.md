@@ -116,8 +116,16 @@ both is the one that can do something while the period is still running.
     this period", which are about the annual period and the first payment.
   - An arrangement that was ended without a known day is left out of every
     month, because there is no day to put it back on.
-  - Before anybody has joined, the place says what will be drawn there, so the
-    page has the same shape from the first day.
+  - **It appears only once more than five people have ever supported the
+    organization** (chosen 2026-12-03), counting current and lapsed
+    supporters together. Before that there is no heading, no chart and no
+    sentence promising one: a line through a handful of joins says nothing,
+    and a place waiting for a chart is clutter on the page a new organization
+    reads most. Counting lapsed supporters too means an organization that
+    shrinks keeps its history in view, which is when it matters most. This is
+    the one part of the front page that is not there from the first day,
+    unlike the figures below, because it is a picture of a history and a new
+    organization has none.
   - Every month's numbers can also be read as a table, so nothing on the chart
     is only a colour or a position.
 - **Every figure is always shown, including a new organization's zeroes.** A

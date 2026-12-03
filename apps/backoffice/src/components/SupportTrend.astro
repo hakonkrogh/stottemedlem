@@ -18,6 +18,7 @@ import Heading from "@stottemedlem/ui/components/Heading.astro";
 import Stack from "@stottemedlem/ui/components/Stack.astro";
 
 interface Props {
+  /** At least one month: the front page leaves this out until there is a history. */
   trend: SupportTrendMonth[];
   /** Which range `trend` covers. */
   range?: SupportTrendRange;
@@ -122,159 +123,146 @@ const yearMarks = trend.flatMap((month, i) => {
 <Stack gap="sm">
   <div id="utvikling" class="head">
     <Heading level={2}>Utvikling</Heading>
-    {
-      n > 0 && (
-        <nav class="ranges" aria-label="Tidsrom">
-          {rangeLinks.map((option) => (
-            <a
-              class:list={["range", { current: option.current }]}
-              href={option.href}
-              aria-current={option.current ? "true" : undefined}
-            >
-              {option.label}
-            </a>
-          ))}
-        </nav>
-      )
-    }
+    <nav class="ranges" aria-label="Tidsrom">
+      {rangeLinks.map((option) => (
+        <a
+          class:list={["range", { current: option.current }]}
+          href={option.href}
+          aria-current={option.current ? "true" : undefined}
+        >
+          {option.label}
+        </a>
+      ))}
+    </nav>
   </div>
-  {
-    n === 0 ? (
-      <p class="empty">
-        Her vises årlig støtte måned for måned, med nye og sluttede støttemedlemmer, så snart den
-        første har meldt seg inn.
-      </p>
-    ) : (
-      <figure class="trend">
-        <figcaption class="caption">
-          Årlig støtte ved utgangen av hver måned, regnet med dagens priser.
-        </figcaption>
+  <figure class="trend">
+    <figcaption class="caption">
+      Årlig støtte ved utgangen av hver måned, regnet med dagens priser.
+    </figcaption>
 
-        <div class="chart">
-          <div class="money">
-            <div class="axis" aria-hidden="true">
-              <span style="top: 0%">{kr(top)}</span>
-              <span style="top: 50%">{kr(half)}</span>
-              <span style="top: 100%">0</span>
-            </div>
-            <div class="plot">
-              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                <line class="grid" x1="0" x2="100" y1="0" y2="0" />
-                <line class="grid" x1="0" x2="100" y1="50" y2="50" />
-                <line class="baseline" x1="0" x2="100" y1="100" y2="100" />
-                <polygon class="area" points={area} />
-                {n > 1 && <polyline class="line" points={line} />}
-              </svg>
-              {dotted &&
-                columns.map((column) => (
-                  <span
-                    class="dot"
-                    style={`left: ${column.left}%; top: ${column.top}%`}
-                    aria-hidden="true"
-                  />
-                ))}
-            </div>
-          </div>
-
-          <div class="moves" aria-hidden="true">
-            <div class="axis" />
-            <div class="bars">
-              {columns.map((column) => (
-                <div class="bar-col">
-                  <div class="up">
-                    {column.joined > 0 && (
-                      <span class="bar joined" style={`height: ${(column.joined / maxMoves) * 100}%`} />
-                    )}
-                  </div>
-                  <div class="down">
-                    {column.stopped > 0 && (
-                      <span
-                        class="bar stopped"
-                        style={`height: ${(column.stopped / maxMoves) * 100}%`}
-                      />
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div class="years" aria-hidden="true">
-            {yearMarks.map((mark) => (
-              <span class="year" style={`left: ${mark.left}%`}>
-                <span class="year-label">{mark.year}</span>
-              </span>
+    <div class="chart">
+      <div class="money">
+        <div class="axis" aria-hidden="true">
+          <span style="top: 0%">{kr(top)}</span>
+          <span style="top: 50%">{kr(half)}</span>
+          <span style="top: 100%">0</span>
+        </div>
+        <div class="plot">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <line class="grid" x1="0" x2="100" y1="0" y2="0" />
+            <line class="grid" x1="0" x2="100" y1="50" y2="50" />
+            <line class="baseline" x1="0" x2="100" y1="100" y2="100" />
+            <polygon class="area" points={area} />
+            {n > 1 && <polyline class="line" points={line} />}
+          </svg>
+          {dotted &&
+            columns.map((column) => (
+              <span
+                class="dot"
+                style={`left: ${column.left}%; top: ${column.top}%`}
+                aria-hidden="true"
+              />
             ))}
-          </div>
-          <div class="hits">
-            {columns.map((column) => (
-              <div
-                class="hit"
-                tabindex="0"
-                aria-label={`${column.title}: ${kr(column.annualSupportNok)}, ${column.moves}`}
-              >
-                <div class="tip" role="tooltip">
-                  <strong>{column.title}</strong>
-                  <span>{kr(column.annualSupportNok)} i året</span>
-                  <span>{column.moves}</span>
-                </div>
+        </div>
+      </div>
+
+      <div class="moves" aria-hidden="true">
+        <div class="axis" />
+        <div class="bars">
+          {columns.map((column) => (
+            <div class="bar-col">
+              <div class="up">
+                {column.joined > 0 && (
+                  <span class="bar joined" style={`height: ${(column.joined / maxMoves) * 100}%`} />
+                )}
               </div>
-            ))}
-          </div>
+              <div class="down">
+                {column.stopped > 0 && (
+                  <span
+                    class="bar stopped"
+                    style={`height: ${(column.stopped / maxMoves) * 100}%`}
+                  />
+                )}
+              </div>
+            </div>
+          ))}
         </div>
-
-        <div class="months" aria-hidden="true">
-          <div class="axis" />
-          <div class:list={["labels", { crowded }]}>
-            {columns.map((column) => (
-              <span>
-                {column.short}
-                {column.year && <small>{column.year}</small>}
-              </span>
-            ))}
+      </div>
+      <div class="years" aria-hidden="true">
+        {yearMarks.map((mark) => (
+          <span class="year" style={`left: ${mark.left}%`}>
+            <span class="year-label">{mark.year}</span>
+          </span>
+        ))}
+      </div>
+      <div class="hits">
+        {columns.map((column) => (
+          <div
+            class="hit"
+            tabindex="0"
+            aria-label={`${column.title}: ${kr(column.annualSupportNok)}, ${column.moves}`}
+          >
+            <div class="tip" role="tooltip">
+              <strong>{column.title}</strong>
+              <span>{kr(column.annualSupportNok)} i året</span>
+              <span>{column.moves}</span>
+            </div>
           </div>
-        </div>
+        ))}
+      </div>
+    </div>
 
-        <ul class="legend">
-          <li>
-            <span class="swatch line-swatch" />
-            Årlig støtte
-          </li>
-          <li>
-            <span class="swatch joined" />
-            Nye
-          </li>
-          <li>
-            <span class="swatch stopped" />
-            Sluttet
-          </li>
-        </ul>
+    <div class="months" aria-hidden="true">
+      <div class="axis" />
+      <div class:list={["labels", { crowded }]}>
+        {columns.map((column) => (
+          <span>
+            {column.short}
+            {column.year && <small>{column.year}</small>}
+          </span>
+        ))}
+      </div>
+    </div>
 
-        <details class="table">
-          <summary>Vis som tabell</summary>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Måned</th>
-                <th scope="col">Årlig støtte</th>
-                <th scope="col">Nye</th>
-                <th scope="col">Sluttet</th>
-              </tr>
-            </thead>
-            <tbody>
-              {columns.map((column) => (
-                <tr>
-                  <th scope="row">{column.title}</th>
-                  <td>{kr(column.annualSupportNok)}</td>
-                  <td>{column.joined}</td>
-                  <td>{column.stopped}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </details>
-      </figure>
-    )
-  }
+    <ul class="legend">
+      <li>
+        <span class="swatch line-swatch" />
+        Årlig støtte
+      </li>
+      <li>
+        <span class="swatch joined" />
+        Nye
+      </li>
+      <li>
+        <span class="swatch stopped" />
+        Sluttet
+      </li>
+    </ul>
+
+    <details class="table">
+      <summary>Vis som tabell</summary>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Måned</th>
+            <th scope="col">Årlig støtte</th>
+            <th scope="col">Nye</th>
+            <th scope="col">Sluttet</th>
+          </tr>
+        </thead>
+        <tbody>
+          {columns.map((column) => (
+            <tr>
+              <th scope="row">{column.title}</th>
+              <td>{kr(column.annualSupportNok)}</td>
+              <td>{column.joined}</td>
+              <td>{column.stopped}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  </figure>
 </Stack>
 
 <style>
@@ -314,10 +302,6 @@ const yearMarks = trend.flatMap((month, i) => {
     background: var(--sm-accent-soft);
     border-color: var(--sm-accent);
     color: var(--sm-accent-deep);
-  }
-  .empty {
-    margin: 0;
-    color: var(--sm-muted);
   }
   .trend {
     --axis: 4.5rem;

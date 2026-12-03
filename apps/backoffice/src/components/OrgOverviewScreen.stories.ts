@@ -19,6 +19,10 @@ import {
   storyIdentity,
 } from "./storyFixtures";
 
+// Six people have ever supported the story organization here (four current,
+// two lapsed): one more than the trend waits for.
+const STATS_WITH_HISTORY = { ...ORG_STATS, lapsedMembers: 2 };
+
 export default {
   title: "Backoffice/Oversikt",
   component: StoryScreen,
@@ -38,7 +42,7 @@ const overview = (
       props: {
         orgPath: ORG_PATH,
         joinUrl: JOIN_URL,
-        stats: ORG_STATS,
+        stats: STATS_WITH_HISTORY,
         periodLabel: PERIOD_LABEL,
         trend: SUPPORT_TREND,
         ...props,
@@ -82,22 +86,10 @@ export const AllTime = {
   args: overview({ trend: SUPPORT_TREND_ALL_TIME, trendRange: "all" }),
 };
 
-/** In its first month: one point, today, and the one supporter who made it. */
-export const FirstMonth = {
-  args: overview(
-    {
-      stats: {
-        ...NO_STATS,
-        annualSupportNok: 300,
-        activeMembers: 1,
-        renewingMembers: 1,
-        newMembers: 1,
-      },
-      trend: [{ month: "2026-12", annualSupportNok: 300, joined: 1, stopped: 0 }],
-    },
-    [],
-    1,
-  ),
+/** Five people have ever supported it: too few for a trend to say anything,
+ *  so the page ends with the figures and no "Utvikling" at all. */
+export const TooFewForATrend = {
+  args: overview({ stats: ORG_STATS }),
 };
 
 /** Straight after a price change: who was told, and who the org must tell. */
