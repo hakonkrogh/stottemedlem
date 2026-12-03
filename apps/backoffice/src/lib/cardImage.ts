@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import { initWasm, Resvg } from "@resvg/resvg-wasm";
 import wasm from "@resvg/resvg-wasm/index_bg.wasm";
-import { MEMBER_CARD_WIDTH } from "@stottemedlem/qr";
+import { type EmbeddedImage, embeddedImage, MEMBER_CARD_WIDTH } from "@stottemedlem/qr";
 import { CARD_FONT_DATA_URI, CARD_FONT_FAMILY } from "./cardFont";
 
 /**
@@ -115,12 +115,6 @@ async function cardImageKey(cardToken: string, svg: string, width: number): Prom
   return `cards/${encodeURIComponent(cardToken)}/${hex}.png`;
 }
 
-/** Image types the card may embed — the ones organizations can upload. */
-const MIME_BY_MAGIC: Array<[string, number[]]> = [
-  ["image/png", [0x89, 0x50, 0x4e, 0x47]],
-  ["image/jpeg", [0xff, 0xd8, 0xff]],
-];
-
 /**
  * The organization's logo as a data URI, or null when it has none.
  *
@@ -128,26 +122,18 @@ const MIME_BY_MAGIC: Array<[string, number[]]> = [
  * out to R2, and neither can a mail client reading the card offline. So the
  * logo is carried inside the drawing rather than referenced.
  *
- * WebP is skipped deliberately — the renderer cannot decode it, and a card
- * with a blank hole where the logo should be is worse than a card with no
- * logo at all.
+ * WebP is skipped deliberately (see `embeddedImage`): the renderer cannot
+ * decode it, and a card with a blank hole where the logo should be is worse
+ * than a card with no logo at all.
  */
 export async function orgLogoDataUri(logoKey: string | null): Promise<string | null> {
-  if (!logoKey) return null;
-  const object = await env.MEDIA.get(logoKey);
+  return (await orgEmbeddedImage(logoKey))?.href ?? null;
+}
+
+/** A stored org image (logo or banner) to carry inside a drawing, with its size. */
+export async function orgEmbeddedImage(key: string | null): Promise<EmbeddedImage | null> {
+  if (!key) return null;
+  const object = await env.MEDIA.get(key);
   if (!object) return null;
-
-  const bytes = new Uint8Array(await object.arrayBuffer());
-  const mime = MIME_BY_MAGIC.find(([, magic]) =>
-    magic.every((byte, index) => bytes[index] === byte),
-  )?.[0];
-  if (!mime) return null;
-
-  let binary = "";
-  // Chunked: spreading a whole image into String.fromCharCode at once blows
-  // the argument limit on anything but a thumbnail.
-  for (let i = 0; i < bytes.length; i += 8192) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
-  }
-  return `data:${mime};base64,${btoa(binary)}`;
+  return embeddedImage(new Uint8Array(await object.arrayBuffer()));
 }

@@ -3,8 +3,9 @@
 // supporting members (specs/use-cases/promote-with-qr-card.md).
 //
 // Three kinds of thing, in the order they are reached for: pictures to
-// download (the QR card and its siblings), words to copy, and code to paste
-// into the organization's own website.
+// download (the QR card and its siblings, then the pictures without a code
+// made from the organization's own photo and logo), words to copy, and code
+// to paste into the organization's own website.
 //
 // Every picture is SHOWN, not described: it is printed, posted and projected,
 // and a name alone says nothing about what will come out. What is shown is the
@@ -15,16 +16,18 @@
 // screen, not switches that only live in the page: the choice can be linked to
 // and reloaded like every other place in the back office
 // (specs/concepts/back-office.md).
-import type { MaterialBackdrop, MaterialTheme } from "@stottemedlem/qr";
+import type { MaterialBackdrop, MaterialTheme, PhotoKind } from "@stottemedlem/qr";
 import Button from "@stottemedlem/ui/components/Button.astro";
 import Heading from "@stottemedlem/ui/components/Heading.astro";
 import Stack from "@stottemedlem/ui/components/Stack.astro";
 import Text from "@stottemedlem/ui/components/Text.astro";
 import {
   embedSnippets,
+  PHOTO_GROUPS,
   PICTURES,
   type PictureKind,
   type PromoText,
+  photoPictureUrl,
   pictureUrl,
   promoTexts,
 } from "../lib/materials";
@@ -49,7 +52,17 @@ interface Props {
    * What each preview loads instead of its address. A story has no server
    * behind it and passes the pictures inline.
    */
-  previews?: Partial<Record<PictureKind, string>>;
+  previews?: Partial<Record<PictureKind | PhotoKind, string>>;
+  /** Whether the organization has uploaded a banner photo and a logo. */
+  hasBanner?: boolean;
+  hasLogo?: boolean;
+  /**
+   * Which of them is WebP: the pictures cannot carry WebP (the rasterizer
+   * cannot decode it), so they fall back as if it were missing.
+   */
+  webpImages?: { banner: boolean; logo: boolean };
+  /** Where the banner and the logo are uploaded. */
+  settingsHref: string;
 }
 const {
   orgName,
@@ -62,7 +75,22 @@ const {
   backdrop = "solid",
   backdropHrefs,
   previews = {},
+  hasBanner = false,
+  hasLogo = false,
+  webpImages = { banner: false, logo: false },
+  settingsHref,
 } = Astro.props;
+const webpNames = [webpImages.banner && "bannerbildet", webpImages.logo && "logoen"].filter(
+  (name): name is string => typeof name === "string",
+);
+const photoGroups = PHOTO_GROUPS.map((group) => ({
+  ...group,
+  pictures: group.pictures.map((picture) => ({
+    ...picture,
+    src: previews[picture.kind] ?? photoPictureUrl(imageUrl, picture.kind),
+    png: photoPictureUrl(imageUrl, picture.kind, { download: true }),
+  })),
+}));
 
 const pictures = PICTURES.map((picture) => {
   const edition = picture.themed ? theme : "light";
@@ -186,6 +214,73 @@ const backdrops: Array<{ id: MaterialBackdrop; label: string }> = [
 
   <Stack gap="md">
     <Stack gap="sm">
+      <Heading level={3}>Bilder uten QR-kode</Heading>
+      <Text variant="small">
+        Til nettsiden, nyhetsbrevet og sosiale medier, der folk trykker på en lenke i stedet for å
+        skanne. De lages av bannerbildet og logoen deres.
+      </Text>
+      {
+        (!hasBanner || !hasLogo) && (
+          <Text variant="small">
+            {hasBanner
+              ? "Dere har ikke lagt inn en logo ennå, så hjertet står i sirkelen i stedet."
+              : hasLogo
+                ? "Dere har ikke lagt inn et bannerbilde ennå, så bildene får en mørk bakgrunn i stedet."
+                : "Dere har ikke lagt inn bannerbilde eller logo ennå, så bildene får en mørk bakgrunn og hjertet i stedet for logoen."}{" "}
+            <a href={settingsHref}>Legg dem inn under Innstillinger</a>.
+          </Text>
+        )
+      }
+      {
+        webpNames.length > 0 && (
+          <Text variant="small">
+            {`${webpNames.join(" og ").replace(/^./, (first) => first.toUpperCase())} er i WebP-format, som ikke kan brukes i disse bildene. `}
+            <a href={settingsHref}>Last opp en PNG eller JPEG under Innstillinger</a>.
+          </Text>
+        )
+      }
+    </Stack>
+    {
+      photoGroups.map((group) => (
+        <Stack gap="sm">
+          <div class="materials__about">
+            <span class="materials__name">{group.name}</span>
+            <span class="materials__use">{group.use}</span>
+          </div>
+          <ul class="materials__grid">
+            {group.pictures.map((picture) => (
+              <li class="materials__item">
+                <div class="materials__preview">
+                  <img
+                    class="materials__image"
+                    src={picture.src}
+                    alt={`${group.name}, ${picture.name.toLowerCase()}, for ${orgName}`}
+                    width={picture.width}
+                    height={picture.height}
+                    loading="lazy"
+                  />
+                </div>
+                <div class="materials__about">
+                  <span class="materials__name">{picture.name}</span>
+                  <span class="materials__use">
+                    {picture.width} × {picture.height}
+                  </span>
+                </div>
+                <div class="materials__actions">
+                  <Button variant="secondary" href={picture.png}>
+                    Last ned PNG
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Stack>
+      ))
+    }
+  </Stack>
+
+  <Stack gap="md">
+    <Stack gap="sm">
       <Heading level={3}>Tekster</Heading>
       <Text variant="small">Ferdige til å lime inn. Skriv dem gjerne om til deres egen stemme.</Text>
     </Stack>
@@ -211,8 +306,8 @@ const backdrops: Array<{ id: MaterialBackdrop; label: string }> = [
     <Stack gap="sm">
       <Heading level={3}>Til nettsiden</Heading>
       <Text variant="small">
-        Lim koden inn der dere vil ha den på nettsiden deres. Den følger utgaven dere har valgt
-        over, lys eller mørk.
+        Lim koden inn der dere vil ha den på nettsiden deres. Knappen og QR-kortet følger utgaven
+        dere har valgt over, lys eller mørk.
       </Text>
     </Stack>
     <ul class="materials__texts">

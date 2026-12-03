@@ -92,6 +92,13 @@ Distinct from the *member's personal referral* QR (`specs/use-cases/earn-hearts-
   the code sits on a white tile; decode every dark raster with `verify-qr`
   after touching a layout (all twelve decoded 2026-12-02, smallest floor
   248 px on the dark banner drawn at 1200 px).
+  The pictures WITHOUT a code are `packages/qr/src/photoCards.ts`
+  (`photoCardSvg("photo-wide" | ... | "header-tall", {organizationName,
+  banner, bannerFocus, logo})`): the org's banner photo and logo ride inside
+  as data URIs (`embeddedImage(bytes)` reads PNG/JPEG size, refuses WebP),
+  read from R2 by `orgEmbeddedImage` in `apps/backoffice/src/lib/cardImage.ts`.
+  Same `/qr?variant=` address, PNG by default, no theme or backdrop. Listed
+  as `PHOTO_GROUPS` in `lib/materials.ts`.
 - **Marketing** front page (`apps/marketing/src/pages/index.astro`): a static
   QR-card *preview* for prospective orgs — `qrCardSvg(...)` is called in the Astro
   frontmatter (build time) and inlined as SVG, so there is no client JS and no

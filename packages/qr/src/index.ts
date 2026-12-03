@@ -41,7 +41,6 @@ export {
   materialSvg,
   materialTones,
 } from "./materials.js";
-
 /** The member's own card — a different owner from the organization's card below. */
 export {
   MEMBER_CARD_HEIGHT,
@@ -54,6 +53,22 @@ export {
   memberCardSkeletonSvg,
   memberCardSvg,
 } from "./memberCard.js";
+/** Code-less pictures from the organization's own photo and logo, for the web. */
+export {
+  coverPlacement,
+  type EmbeddedImage,
+  embeddedImage,
+  isPhotoKind,
+  PHOTO_LOOKS,
+  PHOTO_SHAPES,
+  PHOTO_SIZES,
+  type PhotoCardOptions,
+  type PhotoKind,
+  type PhotoLook,
+  type PhotoShape,
+  photoCardSvg,
+  photoKindParts,
+} from "./photoCards.js";
 
 export interface QrOptions {
   /** Rendered width in pixels (PNG) or the `width` attribute (SVG). */

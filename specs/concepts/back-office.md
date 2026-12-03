@@ -77,7 +77,7 @@ one visit and never has to be re-learned.
   on the front page until 2026-12-02. It moved when it stopped being one
   picture: an organization now gets a poster, pictures for a feed and a story,
   a banner, a slide, a button, and words to paste, each in a light and a dark
-  edition. That is a job an administrator comes for on purpose ("we have a
+  edition, plus pictures without a code made from its own photo and logo. That is a job an administrator comes for on purpose ("we have a
   concert on Saturday"), not something to scroll past under the figures. It
   sits after Medlemskap, the offer it advertises, and before Innstillinger.
 - **Materiell shows every picture, it does not just name it.** Each one is

@@ -393,3 +393,21 @@ public address serves, and prints the milliseconds each raster took (all under
 `packages/qr/src/materials.ts`: a long name is where a layout breaks, and the
 dark edition is where a code stops scanning (its white tile is the quiet zone).
 The button has no code, so `decode.mjs` fails on it by design.
+
+## The pictures without a code (added 2026-12-02)
+
+    pnpm --filter @stottemedlem/qr build
+    node .claude/skills/render-card/photo-cards.mjs [--banner f.jpg] [--logo f.png] [--name "..."] [--focus x,y] [--out dir]
+    # then screenshot <out>/index.html (default .card-preview/photo-cards), about 1700 x 2800
+
+Draws `photoCardSvg` (`packages/qr/src/photoCards.ts`): both looks (`photo`,
+`header`) in all three shapes (wide, square, tall), short and long name, with
+a photo + logo and with neither (the fallback: ink ground, heart in the
+circle). Default banner is a marketing stock photo, default logo a drawn
+stand-in. Rasters took 15-50 ms on 2026-12-02. To see them through the REAL
+route instead, seed the local org with a photo banner
+(`BANNER=<jpg> verify-public-routes/seed-images.sh`) and curl
+`/bli-medlem/bakvendtland-skolekorps/qr?variant=photo-tall` etc.
+In a full-page playwright shot of the Materiell story, the lower previews are
+`loading="lazy"` and come out as empty frames: use a viewport as tall as the
+page (`--viewport-size=1280,4300`).

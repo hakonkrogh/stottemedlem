@@ -1243,7 +1243,12 @@ also documents the variants and why the rule exists.
   ERR_UNSUPPORTED_ESM_URL_SCHEME, and `src/lib/periods.ts` does exactly
   that, so most period-aware libs (notices, membership, renewals) are out
   of reach this way. For those, validate via unit-tested core/db functions
-  + HTTP against `astro dev` instead.
+  + HTTP against `astro dev` instead. Simpler case (2026-12-03): a pure lib
+  with no `cloudflare:workers` import (e.g. `src/lib/materials.ts`) runs from
+  a scratchpad `.ts` that imports it by absolute path, run from
+  `apps/backoffice` with `npx tsx --conditions=import <file>`. Without the
+  flag tsx fails with ERR_PACKAGE_PATH_NOT_EXPORTED, because the workspace
+  packages export only an `import` condition.
   **Reconciliation** (added 2026-08-21, spec `concepts/payment-reconciliation.md`):
   `src/lib/reconcile.ts` (`reconcileOrganization`) runs FIRST in the 02:00 job.
   Webhook delivery is at-least-once, which also means at-most-never — a real

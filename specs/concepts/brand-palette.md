@@ -44,6 +44,12 @@ it too, for the reason below.
   ([Promote membership](../use-cases/promote-with-qr-card.md)) present one
   organization to a stranger, exactly as the QR card does, so they carry no
   green either: ground, ink and the heart.
+- **The pictures without a code bring the organization's own colours, and
+  add none of ours.** They are built from the organization's banner photo and
+  logo, whatever colours those have. What we put on them is the same as on
+  the cards: ink (as the darkening over the photo, a button, or a plain
+  ground when there is no photo), the page's cream or white for the words,
+  and the heart's red.
 - **A dark edition is the same palette turned over, not a second palette.**
   The QR card and the promotional pictures each exist in a dark edition, for a
   dark website, a dark feed or a dimmed room. Its ground is the cards' own

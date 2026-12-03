@@ -35,6 +35,7 @@ const materials = (theme: MaterialTheme, backdrop: MaterialBackdrop = "solid") =
         backdrop,
         backdropHrefs: { solid: here(theme, "solid"), none: here(theme, "none") },
         previews: materialPreviews(theme, backdrop),
+        settingsHref: `${ORG_PATH}/innstillinger`,
       },
     },
   },

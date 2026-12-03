@@ -44,6 +44,13 @@ const here = materialsPath(`${orgPath(org.slug)}/materiell`);
       backdrop={backdrop}
       themeHrefs={{ light: here("light", backdrop), dark: here("dark", backdrop) }}
       backdropHrefs={{ solid: here(theme, "solid"), none: here(theme, "none") }}
+      hasBanner={org.bannerKey !== null}
+      hasLogo={org.logoKey !== null}
+      webpImages={{
+        banner: org.bannerKey?.endsWith(".webp") ?? false,
+        logo: org.logoKey?.endsWith(".webp") ?? false,
+      }}
+      settingsHref={`${orgPath(org.slug)}/innstillinger`}
     />
   </OrgScreen>
 </Shell>
