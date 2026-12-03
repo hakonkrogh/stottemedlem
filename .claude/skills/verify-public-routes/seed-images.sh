@@ -7,6 +7,10 @@
 #
 # Local R2 + D1 state live in apps/backoffice/.wrangler, shared live with a
 # running `astro dev` — no restart needed. Run seed.sh first (needs the org row).
+#
+# BANNER=<file.jpg|png> uses that file as the banner instead of the gradient,
+# e.g. a marketing stock photo, to judge the photo cards on a real photograph:
+#   BANNER=apps/marketing/src/assets/backdrop/01-marching-band-parade.jpeg seed-images.sh
 set -euo pipefail
 
 SLUG="${1:-bakvendtland-skolekorps}"
@@ -50,16 +54,22 @@ PY
 
 put() { # kind file -> echoes the object key it stored
   local kind="$1" file="$2"
-  local hash key
+  local hash key ext type
   hash=$(shasum -a 256 "$file" | cut -c1-16)
-  key="org/${ORG_ID}/${kind}-${hash}.png"
+  case "$file" in
+    *.jpg|*.jpeg) ext=jpg type=image/jpeg ;;
+    *) ext=png type=image/png ;;
+  esac
+  key="org/${ORG_ID}/${kind}-${hash}.${ext}"
   CI=1 pnpm exec wrangler r2 object put "stottemedlem-media/${key}" \
-    --file "$file" --content-type image/png --local >/dev/null
+    --file "$file" --content-type "$type" --local >/dev/null
   echo "$key"
 }
 
 LOGO_KEY=$(put logo "$TMP/logo.png")
-BANNER_KEY=$(put banner "$TMP/banner.png")
+BANNER_FILE="$TMP/banner.png"
+if [ -n "${BANNER:-}" ]; then BANNER_FILE="$(cd "$ROOT" && realpath "$BANNER")"; fi
+BANNER_KEY=$(put banner "$BANNER_FILE")
 
 CI=1 pnpm exec wrangler d1 execute DB --local --command \
   "UPDATE organizations SET logo_key='${LOGO_KEY}', banner_key='${BANNER_KEY}' WHERE id='${ORG_ID}'" >/dev/null

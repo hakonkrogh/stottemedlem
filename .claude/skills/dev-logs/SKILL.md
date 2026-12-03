@@ -34,6 +34,17 @@ from `.astro/dev.json` for scripting:
 The worked examples in `verify-public-routes` and elsewhere write `4322`
 literally. Treat that as "the backoffice dev server", not as a number.
 
+## The dev server refuses cross-origin images (hit 2026-12-02)
+
+Testing paste-in code (an `<img>` on "another website" pointing at
+`/bli-medlem/<slug>/qr?...`) from a `file://` page or another localhost port
+shows broken images. The log says `Blocked cross-origin request ...
+Cross-origin subresource requests are not allowed on the dev server`: Vite's
+own guard, not ours, and production has no such rule. Serve the test page and
+the image address from ONE origin: a tiny proxy that serves the page and
+forwards `/bli-medlem/*` to the dev server (a 15-line `http.server` subclass),
+with the snippet's URLs made relative.
+
 ## The facts that make this work (verified 2026-08-18, astro 7.0.3)
 
 - A **foreground** `pnpm dev` / `astro dev` writes stdout only to its terminal —

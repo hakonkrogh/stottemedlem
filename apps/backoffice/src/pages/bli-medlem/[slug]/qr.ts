@@ -1,17 +1,22 @@
 import { getOrganizationBySlug } from "@stottemedlem/db";
 import {
+  isPhotoKind,
   MATERIAL_SIZES,
   type MaterialBackdrop,
   type MaterialKind,
   type MaterialTheme,
   materialSvg,
+  PHOTO_SIZES,
+  type PhotoKind,
+  photoCardSvg,
+  photoKindParts,
   QR_CARD_WIDTH,
   qrCardSvg,
   qrSvg,
 } from "@stottemedlem/qr";
 import type { APIRoute } from "astro";
 import { withEmbeddedCardFont } from "../../../lib/cardFont";
-import { renderCardPng } from "../../../lib/cardImage";
+import { orgEmbeddedImage, renderCardPng } from "../../../lib/cardImage";
 import { getDb } from "../../../lib/db";
 import { readableJoinUrl, shareableJoinUrl } from "../../../lib/joinLinks";
 
@@ -31,6 +36,11 @@ import { readableJoinUrl, shareableJoinUrl } from "../../../lib/joinLinks";
  *                   on something else (everything but the plain code)
  *   ?format=png     a raster instead of the SVG
  *   ?download=1     serve as attachment
+ *   ?variant=photo-wide|photo-square|photo-tall|header-wide|header-square|header-tall
+ *                   the pictures WITHOUT a code, built from the organization's
+ *                   banner photo and logo (packages/qr/src/photoCards.ts).
+ *                   PNG unless asked otherwise; no edition and no backdrop
+ *                   choice, the photo is the ground.
  *
  * The siblings are the rest of the organization's promotional material
  * (packages/qr/src/materials.ts): the same name and the same code in the
@@ -93,6 +103,13 @@ const FILE_NAMES: Record<MaterialKind | "card", string> = {
   button: "knapp",
 };
 
+/** What a photo card is called on the administrator's machine. */
+function photoFileName(kind: PhotoKind): string {
+  const { look, shape } = photoKindParts(kind);
+  const shapes = { wide: "bred", square: "kvadrat", tall: "hoy" } as const;
+  return `${look === "photo" ? "bilde" : "topp"}-${shapes[shape]}`;
+}
+
 function isPicture(variant: string): variant is MaterialKind | "card" {
   return variant in PNG_WIDTHS;
 }
@@ -144,7 +161,10 @@ export const GET: APIRoute = async ({ params, url }) => {
   }
 
   const variant = url.searchParams.get("variant") ?? "card";
-  const format = url.searchParams.get("format") ?? (variant === "qr" ? "png" : "svg");
+  const photoCard = isPhotoKind(variant);
+  // The plain code and the photo cards are PNGs unless asked otherwise: a
+  // photo card's SVG carries the whole photo inside it, many times the PNG.
+  const format = url.searchParams.get("format") ?? (variant === "qr" || photoCard ? "png" : "svg");
   const theme: MaterialTheme = url.searchParams.get("theme") === "dark" ? "dark" : "light";
   const backdrop: MaterialBackdrop = url.searchParams.get("backdrop") === "none" ? "none" : "solid";
   const download = url.searchParams.get("download") === "1";
@@ -159,6 +179,32 @@ export const GET: APIRoute = async ({ params, url }) => {
 
   if (format !== "svg" && format !== "png") {
     return new Response("Ukjent format. Bruk format=png eller format=svg.", { status: 400 });
+  }
+
+  if (isPhotoKind(variant)) {
+    const [banner, logo] = await Promise.all([
+      orgEmbeddedImage(organization.bannerKey),
+      orgEmbeddedImage(organization.logoKey),
+    ]);
+    const svg = photoCardSvg(variant, {
+      organizationName: organization.name,
+      banner,
+      bannerFocus:
+        organization.bannerFocusX !== null && organization.bannerFocusY !== null
+          ? { x: organization.bannerFocusX, y: organization.bannerFocusY }
+          : null,
+      logo,
+    });
+    const name = `stottemedlem-${photoFileName(variant)}-${slug}`;
+    if (format === "png") {
+      headers.set("Content-Type", "image/png");
+      attach(`${name}.png`);
+      const { width } = PHOTO_SIZES[photoKindParts(variant).shape];
+      return new Response(await cachedPng(svg, width), { headers });
+    }
+    headers.set("Content-Type", "image/svg+xml; charset=utf-8");
+    attach(`${name}.svg`);
+    return new Response(withEmbeddedCardFont(svg), { headers });
   }
 
   if (isPicture(variant)) {

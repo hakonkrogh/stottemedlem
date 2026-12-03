@@ -11,6 +11,8 @@ import {
   type MaterialKind,
   type MaterialTheme,
   materialSvg,
+  type PhotoKind,
+  photoCardSvg,
   qrCardSvg,
   qrSvg,
 } from "@stottemedlem/qr";
@@ -20,7 +22,7 @@ import {
 } from "@stottemedlem/ui/components/OrgIdentityHeader.fixtures.ts";
 import type { AdministratorEntry, PendingInviteEntry } from "../lib/administrators";
 import { withEmbeddedCardFont } from "../lib/cardFont";
-import type { PictureKind } from "../lib/materials";
+import { PHOTO_GROUPS, type PictureKind } from "../lib/materials";
 import type { OrgIdentity } from "../lib/orgImages";
 import type { OrgWarning } from "../lib/orgWarnings";
 import { orgWarnings } from "../lib/orgWarnings";
@@ -113,7 +115,7 @@ const PLAIN_CODE_SVG = await qrSvg(EMBED_JOIN_URL);
 export function materialPreviews(
   theme: MaterialTheme,
   backdrop: MaterialBackdrop = "solid",
-): Partial<Record<PictureKind, string>> {
+): Partial<Record<PictureKind | PhotoKind, string>> {
   const inline = (svg: string) =>
     `data:image/svg+xml;charset=utf-8,${encodeURIComponent(withEmbeddedCardFont(svg))}`;
   const options = {
@@ -128,6 +130,14 @@ export function materialPreviews(
     card: inline(qrCardSvg(options)),
     qr: inline(PLAIN_CODE_SVG),
     ...Object.fromEntries(kinds.map((kind) => [kind, inline(materialSvg(kind, options))])),
+    // A story has no uploaded photo or logo: the pictures without a code show
+    // the ground and the heart they fall back to.
+    ...Object.fromEntries(
+      PHOTO_GROUPS.flatMap((group) => group.pictures).map((picture) => [
+        picture.kind,
+        inline(photoCardSvg(picture.kind, { organizationName: ORG.name })),
+      ]),
+    ),
   };
 }
 export const WEBHOOK_URL = `${CANONICAL_ORIGIN}/api/vipps/${ORG.slug}`;

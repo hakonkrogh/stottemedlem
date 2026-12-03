@@ -118,7 +118,32 @@ poster or browsing the organization's own site can then join in seconds.
    With a background is the usual choice, and the right one for print and for
    a feed, which shows a see-through picture on a colour of its own choosing.
    It is chosen once for the whole screen, like the edition.
-9. The administrator gets **words to copy** as well as pictures: the join
+9. Beside the pictures with a code there are **pictures without a code**,
+   made from the organization's own **banner photo and logo** (its
+   [visual identity](../concepts/organization.md)). They are for the web: a
+   website, a newsletter or a feed, where a person taps a link instead of
+   scanning, and a code would only take room. Each carries the photo, the
+   logo, the organization's name, the invitation "Bli støttemedlem" beside the
+   heart, and the [brand attribution](../concepts/brand-attribution.md). They
+   come in two looks:
+   - **the photo over the whole picture**, darkened behind the words so they
+     read on any photo;
+   - **like the top of the join page**: the photo as a band, the logo in a
+     circle on its edge, and the name and the invitation on white below, so
+     the picture looks like the page a person lands on.
+
+   Each look comes **wide, square and tall** (a website or link preview, a
+   feed post, a story). The photo keeps the part the administrator chose for
+   the join page's header in view, and the logo is shown whole, as on the join
+   page. Both are carried inside the picture, which is why these come as PNG
+   only: an SVG would carry the whole photo, many times the size. They have no
+   light or dark edition and no choice of background: the photo is their
+   ground. An organization without a photo gets a plain ink ground instead,
+   and without a logo the heart takes the logo's place, so the pictures are
+   whole from the first day; Materiell says what is missing and links to where
+   it is uploaded. A photo or logo in a format the pictures cannot carry
+   (WebP) counts as missing, and Materiell says so.
+10. The administrator gets **words to copy** as well as pictures: the join
    page's address, a post for social media, a paragraph for a newsletter or an
    e-mail, a short text message, and a few lines to say out loud from a stage.
    They are written in the organization's own voice, carry its name and its
@@ -127,9 +152,14 @@ poster or browsing the organization's own site can then join in seconds.
    point; the organization is told it may rewrite them. Copying is one press,
    answered in the button
    ([answering an action](../concepts/answering-an-action.md)).
-10. For the organization's own website there is **paste-in code** for the
-    button and for the card, each a picture that leads to the join page.
-11. The **marketing front page** showcases this: it shows a live preview of a
+11. For the organization's own website there is **paste-in code** for the
+    button and for the card, each a picture that leads to the join page, and
+    for each look of the pictures without a code. Those are wide on a big
+    screen and square on a phone, where a wide picture would be a thin strip,
+    and they fit the column they are pasted into. Like the card, every pasted
+    picture stays current by itself: a new photo, logo or name shows on the
+    organization's website without pasting anything again.
+12. The **marketing front page** showcases this: it shows a live preview of a
    ready-made card so a prospective organization sees what it gets before signing
    up. The preview is illustrative — its QR code points back at the marketing
    site itself — and carries no download or embed tooling; those belong to the
@@ -153,9 +183,21 @@ poster or browsing the organization's own site can then join in seconds.
       the rasterized picture, not judged by eye.
 - [ ] No picture cuts the organization's name: a long name is set smaller or on
       more lines.
+- [ ] The pictures without a code carry the organization's banner photo, its
+      logo whole, its name, the invitation with the heart and the
+      attribution, in a wide, a square and a tall shape, in both looks.
+- [ ] Without a photo or a logo, every picture without a code is still whole:
+      no blank hole where the photo or the logo would be.
 - [ ] Each ready-made text carries the organization's name and its join
       address, and can be copied with one press.
 - [ ] The paste-in code follows the chosen edition and leads to the join page.
+- [ ] Every pasted picture is named for a person who cannot see it: a screen
+      reader says "Bli støttemedlem i" and the organization's name, which is
+      also where the link goes. The name is the one the organization had when
+      the code was copied; the picture itself follows a later change, the
+      words read aloud do not until the code is pasted again.
+- [ ] The pasted pictures without a code show the wide shape on a computer and
+      the square one on a phone, and never run wider than the page.
 - [ ] The card and the plain QR code can be downloaded as images usable in print
       and on the web, from where the card is shown.
 - [ ] The card carries the organization's own name, and an address that names no
@@ -176,11 +218,12 @@ poster or browsing the organization's own site can then join in seconds.
       organizations can see what they get before signing up.
 
 ## Out of scope
-- Customizing a picture's look (colors, logos, layout) beyond the
-  organization's name, the choice of light or dark, and of having a
-  background or not.
-- The organization's own logo or photograph on the pictures. They carry its
-  name only, for now.
+- Customizing a picture's look (colors, layout, words) beyond the
+  organization's name, photo and logo, the choice of light or dark, and of
+  having a background or not.
+- The organization's own logo or photograph on the pictures WITH a code. Only
+  the pictures without a code carry them.
+- Choosing a different photo for the pictures than the join page's banner.
 - Printing, ordering print, or a print-ready PDF with bleed and crop marks.
 - Posting to social media on the organization's behalf, or sending the texts:
   the organization uses its own channels.

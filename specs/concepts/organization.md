@@ -48,7 +48,8 @@ support.
   The same banner, logo and name open every screen of the
   [back office](back-office.md) (in a compact arrangement; the public pages
   show them as a full-width stage), so its administrators see the
-  organization as its supporters do.
+  organization as its supporters do. They also make the
+  [promotional pictures without a code](../use-cases/promote-with-qr-card.md).
 - An administrator can edit the organization's details — name, public profile,
   and visual identity — in the back office at any time; the public pages
   reflect changes immediately. A name change never changes the slug.

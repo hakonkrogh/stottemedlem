@@ -3,6 +3,12 @@ import {
   type MaterialBackdrop,
   type MaterialKind,
   type MaterialTheme,
+  PHOTO_LOOKS,
+  PHOTO_SHAPES,
+  PHOTO_SIZES,
+  type PhotoKind,
+  type PhotoLook,
+  type PhotoShape,
   QR_CARD_HEIGHT,
   QR_CARD_WIDTH,
 } from "@stottemedlem/qr";
@@ -119,6 +125,63 @@ export function pictureUrl(
   return query.length > 0 ? `${base}?${query.join("&")}` : base;
 }
 
+/** A picture without a code, made from the organization's own photo and logo. */
+export interface PhotoPicture {
+  kind: PhotoKind;
+  shape: PhotoShape;
+  name: string;
+  width: number;
+  height: number;
+}
+
+export interface PhotoGroup {
+  look: PhotoLook;
+  name: string;
+  use: string;
+  pictures: PhotoPicture[];
+}
+
+const SHAPE_NAMES: Record<PhotoShape, string> = {
+  wide: "Bred",
+  square: "Kvadratisk",
+  tall: "Høy",
+};
+
+const LOOKS: Record<PhotoLook, { name: string; use: string }> = {
+  photo: {
+    name: "Bildet over hele flaten",
+    use: "Bannerbildet deres fyller hele bildet, med navnet og logoen oppå.",
+  },
+  header: {
+    name: "Som toppen av innmeldingssiden",
+    use: "Bannerbildet øverst, logoen i en sirkel, og navnet på hvitt under.",
+  },
+};
+
+/** The pictures without a code, by look, each in a wide, a square and a tall shape. */
+export const PHOTO_GROUPS: PhotoGroup[] = PHOTO_LOOKS.map((look) => ({
+  look,
+  ...LOOKS[look],
+  pictures: PHOTO_SHAPES.map((shape) => ({
+    kind: `${look}-${shape}` as const,
+    shape,
+    name: SHAPE_NAMES[shape],
+    ...PHOTO_SIZES[shape],
+  })),
+}));
+
+/**
+ * A picture without a code: always a PNG, in one edition. The photo is its
+ * ground, so there is no light or dark and nothing to leave out.
+ */
+export function photoPictureUrl(
+  base: string,
+  kind: PhotoKind,
+  options: { download?: boolean } = {},
+): string {
+  return `${base}?variant=${kind}${options.download ? "&download=1" : ""}`;
+}
+
 export interface PromoText {
   id: string;
   name: string;
@@ -203,5 +266,34 @@ export function embedSnippets(
       use: "Hele kortet, som også kan trykkes på. Det holder seg oppdatert av seg selv.",
       text: snippet("card", QR_CARD_WIDTH, QR_CARD_HEIGHT),
     },
+    ...PHOTO_LOOKS.map((look) => ({
+      id: `kode-${look}`,
+      name: LOOKS[look].name,
+      use: "Bildet uten QR-kode, som fører til innmeldingssiden. Bredt på en stor skjerm og kvadratisk på mobilen, og det følger bannerbildet og logoen deres av seg selv.",
+      text: photoSnippet(look, alt, joinUrl, imageBase),
+    })),
   ];
+}
+
+/** On a screen this narrow or narrower, the square shape is shown instead of the wide. */
+const PHOTO_EMBED_BREAKPOINT = 600;
+
+/**
+ * A picture without a code for pasting into a website: a link round a
+ * `<picture>` that is wide on a big screen and square on a phone, where a
+ * wide picture would be a strip. Both scale down to the column they stand in.
+ */
+function photoSnippet(look: PhotoLook, alt: string, joinUrl: string, imageBase: string): string {
+  const wide = PHOTO_SIZES.wide;
+  const square = PHOTO_SIZES.square;
+  const src = (shape: PhotoShape) =>
+    escapeAttribute(photoPictureUrl(imageBase, `${look}-${shape}`));
+  return [
+    `<a href="${joinUrl}">`,
+    "  <picture>",
+    `    <source media="(max-width: ${PHOTO_EMBED_BREAKPOINT}px)" srcset="${src("square")}" width="${square.width}" height="${square.height}">`,
+    `    <img src="${src("wide")}" alt="${alt}" width="${wide.width}" height="${wide.height}" style="max-width: 100%; height: auto;">`,
+    "  </picture>",
+    "</a>",
+  ].join("\n");
 }
