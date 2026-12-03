@@ -94,8 +94,7 @@ both is the one that can do something while the period is still running.
     what the page opens on: it starts in January, the way an organization
     thinks about its seasons and its budget, and it lines up with the figures
     above it. All time goes back to the first supporter. A rolling "last
-    twelve months" was tried and dropped: a third choice for a volunteer who
-    comes by a few times a year was one too many. Picking a range is a link,
+    twelve months" was tried first and dropped in favour of these two. Picking a range is a link,
     so a range can be bookmarked and shared, and the figures above it do not
     change: they are always about the period running now.
   - **A new year is marked where it starts.** Wherever the chart crosses
