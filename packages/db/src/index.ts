@@ -1760,6 +1760,152 @@ export async function organizationStats(
   return summarizeOrganization(paidPeriods, agreements, period);
 }
 
+/** One arrangement as the trend reads it: when it ran, and what it is worth. */
+export interface TrendAgreementRow {
+  agreementId: string;
+  memberId: string | null;
+  status: AgreementStatus;
+  /** The tier's fee now, the same price the yearly support figure uses. */
+  annualFeeNok: number;
+  createdAt: string;
+  /** When the supporter said yes. Null for one that never got that far. */
+  activatedAt: string | null;
+  stoppedAt: string | null;
+}
+
+/** One month of the trend (specs/concepts/organization-figures.md). */
+export interface SupportTrendMonth {
+  /** `YYYY-MM`. */
+  month: string;
+  /** What a year of support was worth at the end of the month (or today, for this one). */
+  annualSupportNok: number;
+  /** Supporters whose arrangement was running at the end of the month and not at the end of the one before. */
+  joined: number;
+  /** …and the other way round. */
+  stopped: number;
+}
+
+/**
+ * One way of writing an instant, so they compare as strings: the database
+ * writes `2026-03-01 12:00:00`, the payment code `2026-03-01T12:00:00.000Z`.
+ */
+function instant(value: string): string {
+  return value.replace("T", " ").slice(0, 19);
+}
+
+/** `YYYY-MM` for the month `offset` months after `month`. */
+function shiftMonth(month: string, offset: number): string {
+  const [year = 0, mon = 1] = month.split("-").map(Number);
+  const index = year * 12 + (mon - 1) + offset;
+  return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, "0")}`;
+}
+
+/** When an arrangement started running, or null if it never did. */
+function startOf(row: TrendAgreementRow): string | null {
+  const started = row.activatedAt ?? (row.status === "ACTIVE" ? row.createdAt : null);
+  return started ? instant(started) : null;
+}
+
+/**
+ * Which supporters had a running arrangement at an instant, and what each was
+ * worth. Counted per person, newest arrangement first, exactly like the yearly
+ * support figure, so the last point of the trend IS that figure.
+ */
+function runningAt(agreements: TrendAgreementRow[], at: string): Map<string, TrendAgreementRow> {
+  const newest = new Map<string, TrendAgreementRow>();
+  for (const row of agreements) {
+    const started = startOf(row);
+    if (!started || started > at) continue;
+    // An arrangement that ended without saying when is gone at every point:
+    // there is no day to put it back on.
+    if (row.stoppedAt ? instant(row.stoppedAt) <= at : row.status !== "ACTIVE") continue;
+    const key = row.memberId ?? `agreement:${row.agreementId}`;
+    const seen = newest.get(key);
+    if (!seen || row.createdAt > seen.createdAt) newest.set(key, row);
+  }
+  return newest;
+}
+
+/**
+ * How far back the trend looks (specs/concepts/organization-figures.md): the
+ * calendar year running now, or everything.
+ */
+export type SupportTrendRange = "year" | "all";
+
+/**
+ * How the yearly support got to where it is: one point per month, from the
+ * month the range opens (or the first arrangement started, if later) to the
+ * month running now, whose point is today. `now` is an instant in either form.
+ *
+ * Every point is priced at today's fees. The line answers "how many people's
+ * support, worth what it is worth now, was running then", so a price change
+ * does not draw a jump nobody joined for, and the last point matches the
+ * yearly support figure beside it.
+ */
+export function supportTrend(
+  agreements: TrendAgreementRow[],
+  now: string,
+  range: SupportTrendRange = "year",
+): SupportTrendMonth[] {
+  const thisMonth = now.slice(0, 7);
+  const firstStart = agreements
+    .map(startOf)
+    .filter((day): day is string => day !== null)
+    .sort()[0];
+  if (!firstStart) return [];
+  const opens = range === "year" ? `${thisMonth.slice(0, 4)}-01` : "";
+  const from = firstStart.slice(0, 7) > opens ? firstStart.slice(0, 7) : opens;
+
+  // The instant each month is read at: the last moment of it, or now.
+  const endOf = (month: string) =>
+    month === thisMonth ? instant(now) : `${shiftMonth(month, 1)}-01 00:00:00`;
+  const before = (month: string) => runningAt(agreements, endOf(shiftMonth(month, -1)));
+
+  const trend: SupportTrendMonth[] = [];
+  let previous = before(from);
+  for (let month = from; month <= thisMonth; month = shiftMonth(month, 1)) {
+    const current = runningAt(agreements, endOf(month));
+    let joined = 0;
+    let stopped = 0;
+    for (const key of current.keys()) if (!previous.has(key)) joined += 1;
+    for (const key of previous.keys()) if (!current.has(key)) stopped += 1;
+    trend.push({
+      month,
+      annualSupportNok: [...current.values()].reduce((sum, row) => sum + row.annualFeeNok, 0),
+      joined,
+      stopped,
+    });
+    previous = current;
+  }
+  return trend;
+}
+
+/**
+ * The trend of the organization's yearly support, read from every arrangement
+ * it has ever made, priced at today's tier. Only the front page asks for it.
+ */
+export async function organizationSupportTrend(
+  db: Db,
+  orgId: string,
+  range: SupportTrendRange = "year",
+  now: Date = new Date(),
+): Promise<SupportTrendMonth[]> {
+  const rows = await db
+    .select({
+      agreementId: membershipAgreements.id,
+      memberId: membershipAgreements.memberId,
+      status: membershipAgreements.status,
+      annualFeeNok: membershipTiers.annualFeeNok,
+      createdAt: membershipAgreements.createdAt,
+      activatedAt: membershipAgreements.activatedAt,
+      stoppedAt: membershipAgreements.stoppedAt,
+    })
+    .from(membershipAgreements)
+    .innerJoin(membershipTiers, eq(membershipTiers.id, membershipAgreements.tierId))
+    .where(eq(membershipAgreements.orgId, orgId));
+  return supportTrend(rows, now.toISOString(), range);
+}
+
 /**
  * Where a supporter stands with the organization, as one word.
  *

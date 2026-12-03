@@ -1,0 +1,580 @@
+---
+// How the yearly support got to where it is (specs/concepts/organization-figures.md):
+// one point a month, priced at today's fees, so the line ends on the "Årlig
+// støtte" figure above it. Under it, the same months as joins and stops: the
+// line says where the money went, the bars say who moved it.
+//
+// Two measures on two scales are two charts sharing one time axis, never one
+// chart with two y-axes. Server-rendered and without client script: the line
+// is an SVG stretched to the plot, everything with text in it is HTML, so the
+// labels keep their size on a phone. Hovering or focusing a month shows its
+// numbers, and the same numbers are in a table under the chart.
+//
+// The range is a link, not a script: this year, or everything, one row of
+// pills above the chart like the member list's filters. Wherever the chart
+// crosses a New Year, a line marks 1 January and says which year starts there.
+import type { SupportTrendMonth, SupportTrendRange } from "@stottemedlem/db";
+import Heading from "@stottemedlem/ui/components/Heading.astro";
+import Stack from "@stottemedlem/ui/components/Stack.astro";
+
+interface Props {
+  /** At least one month: the front page leaves this out until there is a history. */
+  trend: SupportTrendMonth[];
+  /** Which range `trend` covers. */
+  range?: SupportTrendRange;
+  /** The front page's own address, which the range links add to. */
+  orgPath: string;
+}
+const { trend, range = "year", orgPath } = Astro.props;
+
+// The default range carries no parameter, so the plain front page address is
+// this year. The anchor brings the reader back to the chart, not to the top of
+// the page they were already reading.
+const RANGES: { key: SupportTrendRange; label: string; param?: string }[] = [
+  { key: "year", label: "I år" },
+  { key: "all", label: "Alt", param: "alt" },
+];
+const rangeLinks = RANGES.map((option) => ({
+  ...option,
+  href: `${orgPath}${option.param ? `?utvikling=${option.param}` : ""}#utvikling`,
+  current: option.key === range,
+}));
+
+const kr = (nok: number) => `${nok.toLocaleString("nb-NO").replace(/\s/g, " ")} kr`;
+
+const SHORT = ["jan", "feb", "mar", "apr", "mai", "jun", "jul", "aug", "sep", "okt", "nov", "des"];
+const LONG = [
+  "januar",
+  "februar",
+  "mars",
+  "april",
+  "mai",
+  "juni",
+  "juli",
+  "august",
+  "september",
+  "oktober",
+  "november",
+  "desember",
+];
+const monthParts = (month: string) => {
+  const [year = "", mon = "1"] = month.split("-");
+  return { year, index: Number(mon) - 1 };
+};
+
+// A round top for the money axis: 1, 2, 2.5 or 5 times a power of ten, so the
+// gridlines land on amounts a person would say out loud.
+function niceCeil(value: number): number {
+  if (value <= 0) return 1000;
+  const power = 10 ** Math.floor(Math.log10(value));
+  const step = [1, 2, 2.5, 5, 10].find((factor) => factor * power >= value) ?? 10;
+  return step * power;
+}
+
+const n = trend.length;
+const crowded = n > 18;
+// Over two years of months, the dots would touch: the line alone says it.
+const dotted = n <= 24;
+const top = niceCeil(Math.max(...trend.map((month) => month.annualSupportNok), 0));
+const maxMoves = Math.max(1, ...trend.map((month) => Math.max(month.joined, month.stopped)));
+
+// Column centres, in percent of the plot width: the line, the bars and the
+// labels all sit on them, so a month is one vertical strip all the way down.
+const x = (i: number) => ((i + 0.5) / n) * 100;
+const y = (nok: number) => 100 - (nok / top) * 100;
+
+const points = trend.map((month, i) => `${x(i)},${y(month.annualSupportNok)}`);
+const line = points.join(" ");
+const area = n > 0 ? `${x(0)},100 ${line} ${x(n - 1)},100` : "";
+
+const columns = trend.map((month, i) => {
+  const { year, index } = monthParts(month.month);
+  const current = i === n - 1;
+  const moves = [
+    month.joined > 0 ? `${month.joined} ny${month.joined === 1 ? "" : "e"}` : "",
+    month.stopped > 0 ? `${month.stopped} sluttet` : "",
+  ].filter(Boolean);
+  return {
+    ...month,
+    // Past a year and a half of months there is no room to name each one:
+    // only the first month and every January are named, with their year.
+    short: !crowded || i === 0 || index === 0 ? (SHORT[index] ?? "") : "",
+    // The year is written under the first month and under every January, so
+    // a window that crosses New Year says which year is which.
+    year: i === 0 || index === 0 ? year : "",
+    title: `${LONG[index] ?? ""} ${year}${current ? " (til nå)" : ""}`,
+    moves: moves.length > 0 ? moves.join(", ") : "Ingen endringer",
+    top: y(month.annualSupportNok),
+    left: x(i),
+  };
+});
+
+const half = top / 2;
+
+// 1 January sits where December's column ends and January's begins: the
+// December point is the year's last day, the January column its first month.
+// The first column never gets one, since nothing before it is drawn.
+const yearMarks = trend.flatMap((month, i) => {
+  const { year, index } = monthParts(month.month);
+  return i > 0 && index === 0 ? [{ year, left: (i / n) * 100 }] : [];
+});
+---
+
+<Stack gap="sm">
+  <div id="utvikling" class="head">
+    <Heading level={2}>Utvikling</Heading>
+    <nav class="ranges" aria-label="Tidsrom">
+      {rangeLinks.map((option) => (
+        <a
+          class:list={["range", { current: option.current }]}
+          href={option.href}
+          aria-current={option.current ? "true" : undefined}
+        >
+          {option.label}
+        </a>
+      ))}
+    </nav>
+  </div>
+  <figure class="trend">
+    <figcaption class="caption">
+      Årlig støtte ved utgangen av hver måned, regnet med dagens priser.
+    </figcaption>
+
+    <div class="chart">
+      <div class="money">
+        <div class="axis" aria-hidden="true">
+          <span style="top: 0%">{kr(top)}</span>
+          <span style="top: 50%">{kr(half)}</span>
+          <span style="top: 100%">0</span>
+        </div>
+        <div class="plot">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <line class="grid" x1="0" x2="100" y1="0" y2="0" />
+            <line class="grid" x1="0" x2="100" y1="50" y2="50" />
+            <line class="baseline" x1="0" x2="100" y1="100" y2="100" />
+            <polygon class="area" points={area} />
+            {n > 1 && <polyline class="line" points={line} />}
+          </svg>
+          {dotted &&
+            columns.map((column) => (
+              <span
+                class="dot"
+                style={`left: ${column.left}%; top: ${column.top}%`}
+                aria-hidden="true"
+              />
+            ))}
+        </div>
+      </div>
+
+      <div class="moves" aria-hidden="true">
+        <div class="axis" />
+        <div class="bars">
+          {columns.map((column) => (
+            <div class="bar-col">
+              <div class="up">
+                {column.joined > 0 && (
+                  <span class="bar joined" style={`height: ${(column.joined / maxMoves) * 100}%`} />
+                )}
+              </div>
+              <div class="down">
+                {column.stopped > 0 && (
+                  <span
+                    class="bar stopped"
+                    style={`height: ${(column.stopped / maxMoves) * 100}%`}
+                  />
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="years" aria-hidden="true">
+        {yearMarks.map((mark) => (
+          <span class="year" style={`left: ${mark.left}%`}>
+            <span class="year-label">{mark.year}</span>
+          </span>
+        ))}
+      </div>
+      <div class="hits">
+        {columns.map((column) => (
+          <div
+            class="hit"
+            tabindex="0"
+            aria-label={`${column.title}: ${kr(column.annualSupportNok)}, ${column.moves}`}
+          >
+            <div class="tip" role="tooltip">
+              <strong>{column.title}</strong>
+              <span>{kr(column.annualSupportNok)} i året</span>
+              <span>{column.moves}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="months" aria-hidden="true">
+      <div class="axis" />
+      <div class:list={["labels", { crowded }]}>
+        {columns.map((column) => (
+          <span>
+            {column.short}
+            {column.year && <small>{column.year}</small>}
+          </span>
+        ))}
+      </div>
+    </div>
+
+    <ul class="legend">
+      <li>
+        <span class="swatch line-swatch" />
+        Årlig støtte
+      </li>
+      <li>
+        <span class="swatch joined" />
+        Nye
+      </li>
+      <li>
+        <span class="swatch stopped" />
+        Sluttet
+      </li>
+    </ul>
+
+    <details class="table">
+      <summary>Vis som tabell</summary>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Måned</th>
+            <th scope="col">Årlig støtte</th>
+            <th scope="col">Nye</th>
+            <th scope="col">Sluttet</th>
+          </tr>
+        </thead>
+        <tbody>
+          {columns.map((column) => (
+            <tr>
+              <th scope="row">{column.title}</th>
+              <td>{kr(column.annualSupportNok)}</td>
+              <td>{column.joined}</td>
+              <td>{column.stopped}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  </figure>
+</Stack>
+
+<style>
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sm-space-sm);
+    scroll-margin-top: var(--sm-space-md);
+  }
+  /* The member list's filter pills, so choosing what to look at reads the same
+     wherever the back office offers it. */
+  .ranges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sm-space-sm);
+  }
+  .range {
+    padding: 0.3rem 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border-radius: 999px;
+    border: 1px solid var(--sm-border-strong);
+    background: var(--sm-surface);
+    color: var(--sm-ink);
+    text-decoration: none;
+  }
+  .range:hover {
+    border-color: var(--sm-accent);
+  }
+  .range:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--sm-focus-ring);
+  }
+  .range.current {
+    background: var(--sm-accent-soft);
+    border-color: var(--sm-accent);
+    color: var(--sm-accent-deep);
+  }
+  .trend {
+    --axis: 4.5rem;
+    margin: 0;
+    padding: var(--sm-space-md);
+    background: var(--sm-bg);
+    border: 1px solid var(--sm-border);
+    border-radius: var(--sm-radius-md);
+    display: grid;
+    gap: var(--sm-space-sm);
+  }
+  .caption {
+    font-size: 0.85rem;
+    color: var(--sm-muted);
+  }
+  .money,
+  .moves,
+  .months {
+    display: grid;
+    grid-template-columns: var(--axis) 1fr;
+  }
+  .axis {
+    position: relative;
+  }
+  .axis span {
+    position: absolute;
+    right: 0.5rem;
+    transform: translateY(-50%);
+    font-size: 0.75rem;
+    color: var(--sm-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .plot {
+    position: relative;
+    height: 11rem;
+    margin-top: 0.5rem;
+  }
+  .plot svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .grid {
+    stroke: var(--sm-border);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .baseline {
+    stroke: var(--sm-border-strong);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .area {
+    fill: var(--sm-accent-soft);
+  }
+  .line {
+    fill: none;
+    stroke: var(--sm-accent);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  /* Markers are HTML so they stay round on a stretched plot, with a ring in
+     the surface colour so they read where they sit on the line. */
+  .dot {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--sm-accent);
+    box-shadow: 0 0 0 2px var(--sm-bg);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  /* One hover strip per month, over the line and the bars together. */
+  .chart {
+    position: relative;
+  }
+  .hits,
+  .years {
+    position: absolute;
+    top: 0.5rem;
+    bottom: 0;
+    left: var(--axis);
+    right: 0;
+    display: flex;
+  }
+  /* New Year: a dashed rule through the line and the bars, with the year that
+     starts there at its top, on the chart's own background so the line can
+     pass behind it and the year still reads. */
+  .years {
+    pointer-events: none;
+  }
+  .year {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-left: 1px dashed var(--sm-muted);
+  }
+  .year-label {
+    position: absolute;
+    top: -0.1rem;
+    left: 0.3rem;
+    padding: 0 0.2rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--sm-ink);
+    background: var(--sm-bg);
+    border-radius: 3px;
+  }
+  .hit {
+    position: relative;
+    flex: 1;
+    outline: none;
+  }
+  .hit:hover,
+  .hit:focus-visible {
+    background: linear-gradient(var(--sm-border-strong), var(--sm-border-strong)) center / 1px
+      100% no-repeat;
+  }
+  .hit:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--sm-focus-ring);
+    border-radius: var(--sm-radius-sm);
+  }
+  .tip {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 0.25rem);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1;
+    padding: 0.4rem 0.6rem;
+    background: var(--sm-surface);
+    border: 1px solid var(--sm-border-strong);
+    border-radius: var(--sm-radius-sm);
+    box-shadow: var(--sm-shadow-card);
+    font-size: 0.8rem;
+    white-space: nowrap;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+  .hit:first-child .tip {
+    left: 0;
+    transform: none;
+  }
+  .hit:last-child .tip {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+  .hit:hover .tip,
+  .hit:focus-visible .tip {
+    display: flex;
+  }
+  .tip span {
+    color: var(--sm-muted);
+  }
+
+  /* Joins grow up from a middle line, stops hang down from it. Stops are the
+     warm ink, not red: red is the heart, and a supporter leaving is news, not
+     an error. */
+  .bars {
+    display: flex;
+    height: 5rem;
+    margin-top: var(--sm-space-sm);
+  }
+  .bar-col {
+    flex: 1;
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    justify-items: center;
+  }
+  .up,
+  .down {
+    position: relative;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+  .up {
+    align-items: flex-end;
+    border-bottom: 1px solid var(--sm-border-strong);
+  }
+  .down {
+    align-items: flex-start;
+  }
+  .bar {
+    width: min(60%, 1.5rem);
+  }
+  .up .bar {
+    border-radius: 4px 4px 0 0;
+  }
+  .down .bar {
+    border-radius: 0 0 4px 4px;
+  }
+  .joined {
+    background: var(--sm-accent);
+  }
+  .stopped {
+    background: var(--sm-muted);
+  }
+  .labels {
+    display: flex;
+  }
+  .labels span {
+    flex: 1;
+    display: grid;
+    justify-items: center;
+    font-size: 0.75rem;
+    color: var(--sm-muted);
+    line-height: 1.2;
+  }
+  .labels small {
+    font-size: 0.7rem;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sm-space-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8rem;
+    color: var(--sm-ink);
+  }
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .swatch {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 3px;
+  }
+  .line-swatch {
+    height: 2px;
+    border-radius: 1px;
+    background: var(--sm-accent);
+  }
+  .table summary {
+    cursor: pointer;
+    font-size: 0.85rem;
+    color: var(--sm-muted);
+  }
+  .table table {
+    margin-top: var(--sm-space-sm);
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .table th,
+  .table td {
+    padding: 0.2rem 0.75rem 0.2rem 0;
+    text-align: left;
+  }
+  .table td {
+    text-align: right;
+  }
+  .table thead th {
+    color: var(--sm-muted);
+    font-weight: 600;
+  }
+  /* On a phone, twelve month names do not fit side by side: every other one. */
+  @media (max-width: 32rem) {
+    .trend {
+      --axis: 3.75rem;
+    }
+    .labels:not(.crowded) span:nth-child(even) {
+      visibility: hidden;
+    }
+  }
+</style>

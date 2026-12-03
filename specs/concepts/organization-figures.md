@@ -82,6 +82,52 @@ both is the one that can do something while the period is still running.
   sentence that says what each one counts, never as a chart: six headline
   figures carry no shape worth drawing, and a picture of them would say less
   than the numbers do.
+- **Yearly support also has a trend, and that one is drawn** (added
+  2026-12-03). Under the figures, the front page shows how yearly support got
+  to where it is: one point a month, from the month the chosen range opens
+  (or the month the first arrangement started, if that is later) to today.
+  Under the same months it shows how many supporters joined and how many
+  stopped. A trend is a shape over time,
+  which is exactly what the headline numbers cannot say: whether the money is
+  growing, flat or leaking, and which months moved it.
+  - **Two ranges: this year and all time** (chosen 2026-12-03). This year is
+    what the page opens on: it starts in January, the way an organization
+    thinks about its seasons and its budget, and it lines up with the figures
+    above it. All time goes back to the first supporter. A rolling "last
+    twelve months" was tried first and dropped in favour of these two. Picking a range is a link,
+    so a range can be bookmarked and shared, and the figures above it do not
+    change: they are always about the period running now.
+  - **A new year is marked where it starts.** Wherever the chart crosses
+    1 January, a line marks the day and names the year that begins there, so
+    a long history reads as years and not as one undivided run of months.
+  - **No comparison yet.** Putting last year's line beside this year's was
+    considered and left out to start simple; one line and one range at a time
+    answers the question first.
+  - **Every point is priced at today's fees**, like yearly support itself. The
+    line answers "whose support was running then, worth what it is worth now",
+    so a price change does not draw a jump nobody joined for, and the last
+    point, today, is always the yearly support figure beside it.
+  - **It counts people, like the figure.** A rejoin is neither a join nor a
+    stop, and one supporter with two arrangements is counted once.
+  - **Joined and stopped are about the running arrangement**, not about money
+    paid: a supporter joined in a month when their support was running at its
+    end and was not at the end of the month before, and the other way round
+    for stopping. This is not the same count as "New this period" and "Stopped
+    this period", which are about the annual period and the first payment.
+  - An arrangement that was ended without a known day is left out of every
+    month, because there is no day to put it back on.
+  - **It appears only once more than five people have ever supported the
+    organization** (chosen 2026-12-03), counting current and lapsed
+    supporters together. Before that there is no heading, no chart and no
+    sentence promising one: a line through a handful of joins says nothing,
+    and a place waiting for a chart is clutter on the page a new organization
+    reads most. Counting lapsed supporters too means an organization that
+    shrinks keeps its history in view, which is when it matters most. This is
+    the one part of the front page that is not there from the first day,
+    unlike the figures below, because it is a picture of a history and a new
+    organization has none.
+  - Every month's numbers can also be read as a table, so nothing on the chart
+    is only a colour or a position.
 - **Every figure is always shown, including a new organization's zeroes.** A
   zero is an answer, and it is the answer the organization has come to change:
   the figures are the same five from the first day, so an administrator learns

@@ -15,12 +15,13 @@
 // The numbers come first (specs/concepts/organization-figures.md): what a year
 // of support is worth, who stands behind it, and what this period did to both.
 // An administrator comes back a few times a year, and that is the first thing
-// they came to see.
+// they came to see. Under them, how the yearly support got there, month by
+// month: the one shape on this page worth drawing.
 //
 // The membership offer is deliberately NOT shown here: it has a tab of its
 // own, reachable from every screen, and repeating it cost the front page the
 // room its figures need. Nothing is edited here either.
-import type { OrganizationStats } from "@stottemedlem/db";
+import type { OrganizationStats, SupportTrendMonth, SupportTrendRange } from "@stottemedlem/db";
 import Alert from "@stottemedlem/ui/components/Alert.astro";
 import Stack from "@stottemedlem/ui/components/Stack.astro";
 import TextLink from "@stottemedlem/ui/components/TextLink.astro";
@@ -28,6 +29,7 @@ import { type OrgWarning, readyForMembers, setupSteps } from "../lib/orgWarnings
 import OrgStats from "./OrgStats.astro";
 import OrgWarnings from "./OrgWarnings.astro";
 import SetupGuide from "./SetupGuide.astro";
+import SupportTrend from "./SupportTrend.astro";
 
 interface Props {
   orgPath: string;
@@ -38,10 +40,23 @@ interface Props {
   stats: OrganizationStats;
   /** The period running now, as the organization would say it ("2026"). */
   periodLabel: string;
+  /** The yearly support month by month, oldest first; empty before anybody joined. */
+  trend?: SupportTrendMonth[];
+  /** Which range the trend covers. */
+  trendRange?: SupportTrendRange;
   /** Set after a price change: who was told, and who the org must tell itself. */
   feeNotice?: { told: number; unreached: number };
 }
-const { orgPath, joinUrl, warnings = [], stats, periodLabel, feeNotice } = Astro.props;
+const {
+  orgPath,
+  joinUrl,
+  warnings = [],
+  stats,
+  periodLabel,
+  trend = [],
+  trendRange,
+  feeNotice,
+} = Astro.props;
 
 // A new organization is guided step by step until supporters can join and pay
 // (specs/use-cases/set-up-supporting-membership.md). Then the guide gives way
@@ -49,6 +64,15 @@ const { orgPath, joinUrl, warnings = [], stats, periodLabel, feeNotice } = Astro
 // the first supporter arrives.
 const ready = readyForMembers(warnings);
 const nobodyYet = stats.activeMembers === 0 && stats.lapsedMembers === 0;
+
+// The trend has nothing to say about a handful of people: a line through one
+// or two joins is noise, and a place that promises a chart later is clutter.
+// It appears once more than this many have ever supported the organization,
+// counted current and lapsed together, so an organization that shrinks keeps
+// its history in view (specs/concepts/organization-figures.md).
+const TREND_AFTER_MEMBERS = 5;
+const showTrend =
+  stats.activeMembers + stats.lapsedMembers > TREND_AFTER_MEMBERS && trend.length > 0;
 ---
 
 <Stack gap="lg">
@@ -87,4 +111,5 @@ const nobodyYet = stats.activeMembers === 0 && stats.lapsedMembers === 0;
   }
 
   <OrgStats stats={stats} periodLabel={periodLabel} />
+  {showTrend && <SupportTrend trend={trend} range={trendRange} orgPath={orgPath} />}
 </Stack>

@@ -14,8 +14,14 @@ import {
   ORG_PATH,
   ORG_STATS,
   PERIOD_LABEL,
+  SUPPORT_TREND,
+  SUPPORT_TREND_ALL_TIME,
   storyIdentity,
 } from "./storyFixtures";
+
+// Six people have ever supported the story organization here (four current,
+// two lapsed): one more than the trend waits for.
+const STATS_WITH_HISTORY = { ...ORG_STATS, lapsedMembers: 2 };
 
 export default {
   title: "Backoffice/Oversikt",
@@ -36,15 +42,16 @@ const overview = (
       props: {
         orgPath: ORG_PATH,
         joinUrl: JOIN_URL,
-        stats: ORG_STATS,
+        stats: STATS_WITH_HISTORY,
         periodLabel: PERIOD_LABEL,
+        trend: SUPPORT_TREND,
         ...props,
       },
     },
   },
 });
 
-/** An organization in order: nothing to fix, and its figures. */
+/** An organization in order: nothing to fix, its figures, and this year so far. */
 export const Default = { args: overview() };
 
 /** Everything a half-finished organization still owes, as the setup guide:
@@ -53,7 +60,7 @@ export const Default = { args: overview() };
  *  no logo or banner either: the chrome then shows its name alone. */
 export const NeedsSetup = {
   args: {
-    ...overview({ warnings: ALL_WARNINGS, stats: NO_STATS }, ALL_WARNINGS, 0),
+    ...overview({ warnings: ALL_WARNINGS, stats: NO_STATS, trend: [] }, ALL_WARNINGS, 0),
     identity: storyIdentity(ORG),
   },
 };
@@ -62,7 +69,7 @@ export const NeedsSetup = {
  *  create form, so the guide opens two steps in with Vipps as what is next. */
 export const JustSignedUp = {
   args: {
-    ...overview({ warnings: NEW_ORG_WARNINGS, stats: NO_STATS }, NEW_ORG_WARNINGS, 0),
+    ...overview({ warnings: NEW_ORG_WARNINGS, stats: NO_STATS, trend: [] }, NEW_ORG_WARNINGS, 0),
     identity: storyIdentity(ORG),
   },
 };
@@ -70,7 +77,19 @@ export const JustSignedUp = {
 /** Set up and waiting for its first supporter: every figure is a nothing, and
  *  one line says it is ready and where to start sharing. */
 export const NobodyHasJoinedYet = {
-  args: overview({ stats: NO_STATS }, [], 0),
+  args: overview({ stats: NO_STATS, trend: [] }, [], 0),
+};
+
+/** Everything since the first supporter: a dashed line marks each 1 January
+ *  with its year, too many months to name each, and the line goes without dots. */
+export const AllTime = {
+  args: overview({ trend: SUPPORT_TREND_ALL_TIME, trendRange: "all" }),
+};
+
+/** Five people have ever supported it: too few for a trend to say anything,
+ *  so the page ends with the figures and no "Utvikling" at all. */
+export const TooFewForATrend = {
+  args: overview({ stats: ORG_STATS }),
 };
 
 /** Straight after a price change: who was told, and who the org must tell. */
