@@ -94,6 +94,12 @@ const NONE = "none";
  * it is light or dark. So the code always gets its white tile, the outline of
  * the ground goes with the ground, and the hairline takes the one tone that
  * shows on both a light and a dark backdrop.
+ *
+ * The WORDS get no shade in between either: every one is black (the ink) on
+ * the light edition and white on the dark. The softer browns and the cream are
+ * chosen against a ground of ours. On a colour or a photograph of somebody
+ * else's they are the first words to wash out, and a warm tone there is a
+ * tint that matches nothing. Size still tells the name from the small print.
  */
 export function materialTones(
   theme: MaterialTheme = "light",
@@ -101,7 +107,17 @@ export function materialTones(
 ): MaterialTones {
   const tones = MATERIAL_TONES[theme];
   if (backdrop === "solid") return tones;
-  return { ...tones, ground: NONE, edge: NONE, hairline: FAINT, tile: true };
+  const word = theme === "dark" ? CARD : INK;
+  return {
+    ground: NONE,
+    edge: NONE,
+    ink: word,
+    deep: word,
+    muted: word,
+    faint: word,
+    hairline: FAINT,
+    tile: true,
+  };
 }
 
 export type MaterialKind = "poster" | "square" | "story" | "banner" | "screen" | "button";
@@ -464,7 +480,7 @@ function button(tones: MaterialTones): string {
   const pair = heartSize + gap + TITLE.length * size * LETTER;
   const left = (width - pair) / 2;
   // Without a ground the pill keeps an outline, or it is no button at all.
-  const outline = tones.edge === NONE ? tones.faint : tones.edge;
+  const outline = tones.edge === NONE ? FAINT : tones.edge;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${TITLE}">
   <title>${TITLE}</title>
   <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="${(height - 3) / 2}" fill="${tones.ground}" stroke="${outline}" stroke-width="2"/>
