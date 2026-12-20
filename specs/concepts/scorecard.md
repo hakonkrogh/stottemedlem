@@ -30,8 +30,8 @@ perk of being a member, and a growth loop for the organization.
 - A scorecard is **per organization** — hearts count years supporting *that*
   organization and do not transfer between organizations.
 - **On the [member card](member-card.md), the years read as a streak** (chosen
-  2026-09-01): one big brand heart carrying the count — "3", then "3 år som
-  støttemedlem!" — rather than a heart per year. The card celebrates the
+  2026-09-01): one big brand heart carrying the count — "3", then "Tredje året
+  som støttemedlem!" — rather than a heart per year. The card celebrates the
   number, and the number stays legible whether the member is in year one or
   year thirty. There is still no maximum and no empty placeholder — the heart
   simply counts what is there.

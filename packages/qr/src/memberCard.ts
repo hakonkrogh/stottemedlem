@@ -206,6 +206,25 @@ const TYPE = { name: 68, title: 48, middle: 34, small: 28 };
  */
 const RECRUIT_GAP = 56;
 
+/** The room between "Tredje året" and "som støttemedlem!" under it: one sentence on two lines. */
+const HEADLINE_REST_GAP = 44;
+
+/** Norwegian writes the ordinals up to twelve as words and the rest as digits. */
+const ORDINALS = [
+  "Første",
+  "Andre",
+  "Tredje",
+  "Fjerde",
+  "Femte",
+  "Sjette",
+  "Sjuende",
+  "Åttende",
+  "Niende",
+  "Tiende",
+  "Ellevte",
+  "Tolvte",
+];
+
 /**
  * The room between the member's name and their number under it
  * (specs/concepts/member-number.md). The number belongs to the name: it is
@@ -540,6 +559,8 @@ interface CardContent {
   orgName: string;
   hearts: number;
   headline: string;
+  /** The rest of the headline on a line of its own, or null when it is all on one. */
+  headlineRest: string | null;
   recruitLine: string | null;
   periodText: string;
   lapsed: boolean;
@@ -607,7 +628,7 @@ function memberBlock(
   frame: ReturnType<typeof cardFrame>,
   content: Pick<
     CardContent,
-    "memberName" | "memberNumberLine" | "hearts" | "headline" | "recruitLine"
+    "memberName" | "memberNumberLine" | "hearts" | "headline" | "headlineRest" | "recruitLine"
   >,
 ) {
   const name = fitMemberName(content.memberName, frame.columnWidth);
@@ -627,9 +648,10 @@ function memberBlock(
     content.hearts > 0
       ? fitScaled(content.headline, frame.columnWidth, [TYPE.title, TYPE.middle])
       : null;
+  const restAdvance = content.headlineRest ? HEADLINE_REST_GAP : 0;
   // Heart, headline, and the recruit line under it, absent entirely at zero.
   const streakBlock = headline
-    ? heartSize + 10 + headline.size + (content.recruitLine ? RECRUIT_GAP : 0)
+    ? heartSize + 10 + headline.size + restAdvance + (content.recruitLine ? RECRUIT_GAP : 0)
     : 0;
 
   const blockHeight = nameAdvance + numberAdvance + 30 + streakBlock;
@@ -647,7 +669,8 @@ function memberBlock(
     heartTop,
     headline,
     headlineBaseline,
-    recruitBaseline: headlineBaseline + RECRUIT_GAP,
+    headlineRestBaseline: headlineBaseline + restAdvance,
+    recruitBaseline: headlineBaseline + restAdvance + RECRUIT_GAP,
   };
 }
 
@@ -672,6 +695,7 @@ function drawCard(content: CardContent): string {
     heartTop,
     headline,
     headlineBaseline,
+    headlineRestBaseline,
     recruitBaseline,
   } = memberBlock(metrics, content);
 
@@ -705,7 +729,7 @@ ${
   headline
     ? `  ${streakHeart(center, heartTop, heartSize, content.hearts, content.lapsed)}
   ${textEl(center, headlineBaseline, headline.value, { size: headline.size, weight: FONT_WEIGHT, fill: content.lapsed ? MUTED : INK, anchor: "middle" })}
-${content.recruitLine ? `  ${textEl(center, recruitBaseline, content.recruitLine, { size: TYPE.middle, fill: MUTED, anchor: "middle" })}\n` : ""}`
+${content.headlineRest ? `  ${textEl(center, headlineRestBaseline, content.headlineRest, { size: TYPE.middle, weight: FONT_WEIGHT, fill: INK, anchor: "middle" })}\n` : ""}${content.recruitLine ? `  ${textEl(center, recruitBaseline, content.recruitLine, { size: TYPE.middle, fill: MUTED, anchor: "middle" })}\n` : ""}`
     : ""
 }
   ${cardFooter(left, right, footerTop, content.qr)}`;
@@ -737,8 +761,12 @@ function cardWords(options: CardWords) {
     lapsed,
     orgName: options.organizationName.trim(),
     memberName: options.memberName?.trim() || "Støttemedlem",
-    // The exclamation mark is the card cheering; a lapsed card stays factual.
-    headline: `${hearts} år som støttemedlem${lapsed ? "" : "!"}`,
+    // A current card names the year the member is in, and cheers. A lapsed one
+    // counts the years instead: "Tredje året" would say it is still running.
+    headline: lapsed
+      ? `${hearts} år som støttemedlem`
+      : `${ORDINALS[hearts - 1] ?? `${hearts}.`} året`,
+    headlineRest: lapsed ? null : "som støttemedlem!",
     recruitLine:
       recruits > 0 ? `Vervet ${recruits} ${recruits === 1 ? "medlem" : "medlemmer"}` : null,
   };
@@ -832,7 +860,12 @@ export function memberCardSkeletonSvg(options?: CardWords): string {
 
   const heart = block.headline
     ? `<g data-card-heart>${heartPath(center - block.heartSize / 2, block.heartTop, block.heartSize, WAITING_HEART)}</g>
-  ${waitingBarCentered(center, block.headlineBaseline - block.headline.size * 0.72, columnWidth * 0.55, block.headline.size * 0.72)}`
+  ${waitingBarCentered(center, block.headlineBaseline - block.headline.size * 0.72, columnWidth * 0.55, block.headline.size * 0.72)}${
+    words.headlineRest
+      ? `
+  ${waitingBarCentered(center, block.headlineRestBaseline - TYPE.middle * 0.74, columnWidth * 0.45, TYPE.middle * 0.8)}`
+      : ""
+  }`
     : "";
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="presentation" aria-hidden="true">

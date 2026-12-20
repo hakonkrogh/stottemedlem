@@ -138,7 +138,8 @@ surface the member happens to be looking at.
   the organization's name is a step under it, and the years line under the
   heart matches that step, because the middle of the card is the member's own
   half and its lines are read across a room beside a heart that fills it. The
-  recruit line and the valid year share a middle size; every caption in the
+  rest of that line ("som støttemedlem!") and the recruit line share a middle
+  size; every caption in the
   band and the footer shares a small one. Text that does not fit steps down to
   the next size rather than shrinking a little at a time, so it lands on a
   size the card already uses. The member's name is the exception: it is the
@@ -401,7 +402,16 @@ surface the member happens to be looking at.
   someone — a zero is not worth showing.
 - **A card exists once the membership does.** A supporter who has started but
   not completed a payment has no card yet; there is nothing to prove.
-- **A lapsed card keeps the years and drops the cheer.** The validity corner
+- **A current card names the year the member is in.** Under the heart it says
+  "Første året", "Andre året", "Tredje året", and "som støttemedlem!" on a
+  smaller line below (changed 2026-12-20 from "3 år som støttemedlem!"). The
+  heart already carries the number, so the words add to it instead of repeating
+  it. The years are written as words up to "Tolvte året" and with digits after
+  that ("13. året"). It takes two lines because on one it would have to be set
+  smaller.
+- **A lapsed card keeps the years and drops the cheer.** It counts them
+  ("3 år som støttemedlem"), because "Tredje året" would sound like a
+  membership still running. The validity corner
   puts a small "Støttet t.o.m." over the last supported year, the
   streak heart goes a neutral grey from the card's own family of tones (not a
   faded red, and not a pink: a heart that is neither red nor ink belongs to
