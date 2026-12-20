@@ -301,6 +301,14 @@ fits; check `wrapEvenly`'s cost (spread, plus 8 for a line opening with a
 little word) before picking a replacement name, because the most even break
 wins over the "og" rule, not the other way round.
 
+**The line under the heart has almost no room to grow.** At `TYPE.title` (48)
+"34 år som støttemedlem!" (23 characters) fits and "1. året som støttemedlem!"
+(25) already drops to the middle step, so any longer wording renders visibly
+smaller on every card. That is why it is two lines since 2026-12-20
+(`headline` + `headlineRest`): `streakBlock` and `recruitBaseline` in
+`memberBlock` both include the second line, and so must any change to it. Draw `WithRecruits` and
+`Lapsed` as well: the lapsed wording has no exclamation mark.
+
 ## Before and after, side by side
 
 A design change is judged against what ships, so render the fixtures into one

@@ -34,12 +34,16 @@ describe("memberCardSvg", () => {
     // Three hearts on a card, and never one per year: the streak, the one in
     // the attribution, and the one in the middle of the QR code.
     expect(countHearts(memberCardSvg(base))).toBe(3);
-    expect(memberCardSvg(base)).toContain("3 år som støttemedlem!");
+    expect(memberCardSvg(base)).toContain(">Tredje året</text>");
+    expect(memberCardSvg(base)).toContain(">som støttemedlem!</text>");
     expect(countHearts(memberCardSvg({ ...base, hearts: 12 }))).toBe(3);
-    expect(memberCardSvg({ ...base, hearts: 12 })).toContain("12 år som støttemedlem!");
+    expect(memberCardSvg({ ...base, hearts: 1 })).toContain(">Første året</text>");
+    // Words up to twelve, digits after.
+    expect(memberCardSvg({ ...base, hearts: 12 })).toContain(">Tolvte året</text>");
+    expect(memberCardSvg({ ...base, hearts: 13 })).toContain(">13. året</text>");
     // Nothing to count means no streak heart at all: the other two stay.
     expect(countHearts(memberCardSvg({ ...base, hearts: 0 }))).toBe(2);
-    expect(memberCardSvg({ ...base, hearts: 0 })).not.toContain("år som støttemedlem");
+    expect(memberCardSvg({ ...base, hearts: 0 })).not.toContain("som støttemedlem!");
   });
 
   it("uses no emoji at all — the rasterizer has no font for them", () => {
@@ -68,7 +72,8 @@ describe("memberCardSvg", () => {
     expect(svg).not.toContain("GYLDIG");
     // The streak stays — those years were supported — but the cheer goes.
     expect(svg).toContain("3 år som støttemedlem");
-    expect(svg).not.toContain("3 år som støttemedlem!");
+    expect(svg).not.toContain("som støttemedlem!");
+    expect(svg).not.toContain("Tredje året");
     expect(countHearts(svg)).toBe(3);
   });
 
@@ -159,7 +164,7 @@ describe("memberCardSvg", () => {
     const at = (pattern: RegExp) => Number(pattern.exec(svg)?.[1]);
     const nameY = at(/<text [^>]*y="([\d.]+)"[^>]*>Kari Nordmann</);
     const numberY = at(/<text [^>]*y="([\d.]+)"[^>]*>MEDLEM NR\. 42</);
-    const heartsY = at(/<text [^>]*y="([\d.]+)"[^>]*>3 \u00e5r som/);
+    const heartsY = at(/<text [^>]*y="([\d.]+)"[^>]*>Tredje året/);
     expect(numberY).toBeGreaterThan(nameY);
     expect(numberY).toBeLessThan(heartsY);
   });
@@ -193,7 +198,8 @@ describe("memberCardSvg", () => {
       "Kari Nordmann",
       "Bakvendtland Skolekorps",
       ">2026</text>",
-      "5 år som støttemedlem!",
+      ">Femte året</text>",
+      ">som støttemedlem!</text>",
       "Vervet 2 medlemmer",
       "Skann og bli støttemedlem",
       "støttemedlem.no",
